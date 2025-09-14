@@ -25,6 +25,23 @@ export async function deleteAccountRole(roleId) {
   const [accountRole] = await pool.query("DELETE FROM account_role WHERE role_id = ?", [roleId])
   return accountRole
 }
+// Get all Account
+export async function getAllAccount() {
+  const [allAcount] = await pool.query("select * from account")
+  return allAcount
+}
+// Create an Account
+export async function createAccount(fname, lname, email, password, dob, role_id, team_id = null, club_id = null) {
+  const [accountRole] = await pool.query(`INSERT INTO account (acc_fname, acc_lname, acc_email, 
+                                                              acc_password, acc_dob, role_id, team_id, club_id) VALUES (?)`, 
+                                                              [fname, lname, email, password, dob, role_id, team_id, club_id])
+  return accountRole
+}
+// Delete an Account role
+export async function deleteAccountRole(roleId) {
+  const [accountRole] = await pool.query("DELETE FROM account_role WHERE role_id = ?", [roleId])
+  return accountRole
+}
 
 // Testers 
 // const accountRole = await deleteAccountRole(1)

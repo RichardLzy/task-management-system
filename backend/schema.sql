@@ -18,7 +18,7 @@ CREATE TABLE account (
     acc_password   VARCHAR (128) NOT NULL COMMENT 'Account password',
     acc_dob        DATE NOT NULL COMMENT 'Account date of birth',
     role_id        INT NOT NULL COMMENT 'Account role',
-    team_id        INT NOT NULL COMMENT 'Team that the account belongs to',
+    team_id        INT COMMENT 'Team that the account belongs to',
     club_id        INT COMMENT 'Club that the account belongs to'
 );   
 
