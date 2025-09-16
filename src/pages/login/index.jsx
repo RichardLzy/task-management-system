@@ -1,4 +1,4 @@
-import './index.scss'
+import './index.css'
 import {Card, Form, Input, Button} from "antd"
 import logo from '@/assets/logo.png'
 
