@@ -16,7 +16,7 @@ export default defineConfig({
     // Set up path aliases for easier imports
     alias: {
       '@': path.resolve(__dirname, 'src'),
-      '@comp': path.resolve(__dirname,'src/components')
+      '@comp': path.resolve(__dirname,'src/components'),
     },
   },
 })

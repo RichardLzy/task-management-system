@@ -1,20 +1,28 @@
-@import "tailwindcss";
+@import "tailwindcss"; /* Import Tailwind CSS base, components, and utilities */
 
+
+/* Configure custom theme properties */
 @theme {
     --color-monash_blue: #006DAE;
 }
 
+@layer utilities {
+}
+
+/* Create custom reusable components */
 @layer components {
+     /* Styling for dashboard menu items */
     .dashboard-item {
         @apply px-6 py-3 hover:bg-gray-100 text-gray-700;
     }
+    /* Styling for active/selected dashboard menu items */
     .active-dashboard-item {
         @apply px-6 py-3 bg-blue-100 border-l-4 border-blue-500 text-blue-700 font-medium;
     }
-
+    /* Styling for search input component */
     .search {
         @apply rounded-lg border-1 mr-3;
-
+        /* Nested styling for div elements inside search component */
         & div {
             @apply flex items-center;
         }
@@ -27,4 +35,42 @@
             @apply w-full bg-transparent py-2 sm:pr-10 pl-2 text-base outline-hidden;
         }
     }
+
+    /* Flex container with content centered both vertically and horizontally */
+    .flex-row-center { @apply flex items-center justify-center }
+    .flex-col-center { @apply flex flex-col items-center }
+    .link { @apply text-blue-600 hover:underline }
+    .h2-txt { @apply text-2xl font-bold }
+    .hint-txt { @apply text-sm text-gray-500 }
+    .term-txt { @apply text-xs text-gray-500 }
+    .form-tag { @apply text-sm text-black }
+    .input-box { @apply 
+        px-3 py-2 
+        text-sm text-black
+        border border-black rounded-lg 
+        focus:outline-none focus:border-blue-500
+    }
+    .login-card { @apply 
+        max-w-md p-8
+        bg-white 
+        rounded-lg shadow-md 
+    }
+    .login-btn-white { @apply 
+        flex items-center justify-center
+        px-4 py-2  
+        bg-white text-base text-black
+        border border-black rounded-lg  
+        hover:bg-gray-100
+        focus:outline-none focus:bg-gray-200
+    }
+    .login-btn-blue { @apply 
+        flex items-center justify-center
+        px-4 py-2  
+        bg-blue-600 text-base text-white 
+        border border-black rounded-lg  
+        hover:bg-blue-700
+        focus:outline-none focus:bg-blue-800
+    }
+    .btn-img { @apply h-5 w-5 mr-2 }
 }
+
