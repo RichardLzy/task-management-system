@@ -2,7 +2,7 @@ import fb_logo from '@/assets/fb_logo.png';
 import gg_logo from '@/assets/gg_logo.svg';
 
 
-const SignUp = () => {
+const SignUpPage = () => {
   return (
     <div className="flex-row-center bg-gray-200">
       <div className="login-card my-8 space-y-4">
@@ -47,4 +47,6 @@ const SignUp = () => {
   );
 };
 
-export default SignUp;
+
+export default SignUpPage
+

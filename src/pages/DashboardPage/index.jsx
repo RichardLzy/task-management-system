@@ -1,7 +1,7 @@
 import Header from '@/components/Header'; 
 import Dashboard from '@/components/Dashboard';
 
-const Home = () => {
+const DashboardPage = () => {
   return (
     <div>
       <Header />
@@ -10,4 +10,4 @@ const Home = () => {
   );
 };
 
-export default Home;
+export default DashboardPage;
