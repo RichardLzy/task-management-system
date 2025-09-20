@@ -2,8 +2,7 @@
 import { createBrowserRouter } from "react-router-dom"; 
 // Import page components
 import DashBoardPage from "@/pages/DashboardPage";
-import SignInPage from "@/pages/SignInPage.jsx";
-import SignUpPage from "@/pages/SignUpPage.jsx";
+import {SignInPage, SignUpPage} from "@/pages/AuthPages";
 
 
 // Create and configure application routes

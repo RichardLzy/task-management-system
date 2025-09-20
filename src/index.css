@@ -1,76 +1,143 @@
 @import "tailwindcss"; /* Import Tailwind CSS base, components, and utilities */
 
+/* * {
+  padding: 0;
+  margin: 0;
+} */
 
 /* Configure custom theme properties */
 @theme {
-    --color-monash_blue: #006DAE;
+  --color-monash_blue: #006dae;
 }
 
 @layer utilities {
+  /* Flex container with content centered both vertically and horizontally */
+  .flex-row-center {
+    @apply flex items-center justify-center;
+  }
+  .flex-col-center {
+    @apply flex flex-col items-center;
+  }
+  .link {
+    @apply text-blue-600 hover:underline;
+  }
+  .form-tag {
+    @apply text-sm text-black block;
+  }
+  .term-text {
+    @apply text-xs text-gray-500 text-center;
+  }
+  .err-text {
+    @apply text-sm text-red-500;
+  }
 }
 
 /* Create custom reusable components */
 @layer components {
-     /* Styling for dashboard menu items */
-    .dashboard-item {
-        @apply px-6 py-3 hover:bg-gray-100 text-gray-700;
-    }
-    /* Styling for active/selected dashboard menu items */
-    .active-dashboard-item {
-        @apply px-6 py-3 bg-blue-100 border-l-4 border-blue-500 text-blue-700 font-medium;
-    }
-    /* Styling for search input component */
-    .search {
-        @apply rounded-lg border-1 mr-3;
-        /* Nested styling for div elements inside search component */
-        & div {
-            @apply flex items-center;
-        }
-
-        & img {
-            @apply left-2 pl-3;
-        }
-
-        & input {
-            @apply w-full bg-transparent py-2 sm:pr-10 pl-2 text-base outline-hidden;
-        }
+  /* Styling for dashboard menu items */
+  .dashboard-item {
+    @apply px-6 py-3 hover:bg-gray-100 text-gray-700;
+  }
+  /* Styling for active/selected dashboard menu items */
+  .active-dashboard-item {
+    @apply px-6 py-3 bg-blue-100 border-l-4 border-blue-500 text-blue-700 font-medium;
+  }
+  /* Styling for search input component */
+  .search {
+    @apply rounded-lg border-1 mr-3;
+    /* Nested styling for div elements inside search component */
+    & div {
+      @apply flex items-center;
     }
 
-    /* Flex container with content centered both vertically and horizontally */
-    .flex-row-center { @apply flex items-center justify-center }
-    .flex-col-center { @apply flex flex-col items-center }
-    .link { @apply text-blue-600 hover:underline }
-    .h2-txt { @apply text-2xl font-bold }
-    .hint-txt { @apply text-sm text-gray-500 }
-    .term-txt { @apply text-xs text-gray-500 }
-    .form-tag { @apply text-sm text-black }
-    .input-box { @apply 
-        px-3 py-2 
-        text-sm text-black
-        border border-black rounded-lg 
-        focus:outline-none focus:border-blue-500
+    & img {
+      @apply left-2 pl-3;
     }
-    .login-card { @apply 
-        max-w-md p-8
+
+    & input {
+      @apply w-full bg-transparent py-2 sm:pr-10 pl-2 text-base outline-hidden;
+    }
+  }
+
+  /*  */
+  .auth-card {
+    @apply max-w-md p-8 my-8 space-y-4
         bg-white 
-        rounded-lg shadow-md 
+        rounded-lg shadow-md;
+    & a {
+      @apply text-blue-600 hover:underline;
     }
-    .login-btn-white { @apply 
-        flex items-center justify-center
-        px-4 py-2  
-        bg-white text-base text-black
-        border border-black rounded-lg  
-        hover:bg-gray-100
-        focus:outline-none focus:bg-gray-200
+  }
+  /*  */
+  .auth-header {
+    @apply space-y-2;
+    & h2 {
+      @apply text-2xl font-bold text-center;
     }
-    .login-btn-blue { @apply 
-        flex items-center justify-center
+    & p {
+      @apply text-sm text-gray-500 text-center;
+    }
+    & a {
+      @apply text-blue-600 hover:underline;
+    }
+  }
+  /*  */
+  .auth-form {
+    @apply space-y-3 mt-[2rem];
+    & button {
+      @apply flex items-center justify-center w-full
         px-4 py-2  
         bg-blue-600 text-base text-white 
         border border-black rounded-lg  
         hover:bg-blue-700
-        focus:outline-none focus:bg-blue-800
+        focus:outline-none focus:bg-blue-800;
     }
-    .btn-img { @apply h-5 w-5 mr-2 }
+  }
+  .input-type-text {
+    @apply space-y-1;
+    /* input box */
+    & input {
+      @apply px-3 py-2 w-full
+            text-sm text-black
+            border border-black rounded-lg 
+            focus:outline-none focus:border-blue-500;
+    }
+    /* form tag */
+    & span {
+      @apply text-sm text-black block;
+    }
+    /* error text */
+    & p {
+      @apply text-sm text-red-500;
+    }
+  }
+  .input-type-chkbox {
+    @apply flex items-center;
+    /* input box */
+    & input {
+      @apply h-4 w-4 mr-2;
+    }
+    /* form tag */
+    & span {
+      @apply text-sm text-black block;
+    }
+  }
+  /*  */
+  .auth-using {
+    @apply space-y-2;
+    & p {
+      @apply text-sm text-gray-500 text-center;
+    }
+    & button {
+      @apply flex items-center justify-center w-full
+            px-4 py-2  
+            bg-white text-sm text-black
+            border border-black rounded-lg  
+            hover:bg-gray-100
+            focus:outline-none focus:bg-gray-200;
+    }
+    & img {
+      @apply h-5 w-5 mr-2;
+    }
+  }
 }
-
