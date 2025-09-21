@@ -1,5 +1,5 @@
-import {SignInForm, SignUpForm} from '@/components/AuthForm';
-import {SignInHeader, SignInUsing, SignUpHeader, SignUpUsing} from '@comp/AuthOthers';
+import {SignInForm, SignUpForm} from '@/components/auth/AuthForm';
+import {SignInHeader, SignInUsing, SignUpHeader, SignUpUsing} from '@/components/auth/AuthOthers';
 
 
 const SignInPage = () => {
@@ -7,10 +7,12 @@ const SignInPage = () => {
     <div className="flex-row-center bg-gray-200">
       <div className="auth-card">
         <SignInHeader/>
+        <hr style={{visibility:'hidden'}}></hr>
         <SignInForm/>
-        <p className="term-text">
+        <p className="hint-text">
           <a href="#">Forgot your password?</a>
         </p>
+        <hr style={{visibility:'hidden'}}></hr>
         <hr></hr>
         <SignInUsing/>
       </div>
@@ -24,7 +26,7 @@ const SignUpPage = () => {
       <div className="auth-card">
         <SignUpHeader/>
         <SignUpForm/>
-        <p className="term-text">
+        <p className="hint-text">
           By creating an account, you agree to our <a href="#">Terms of Service</a>
         </p>
         <hr></hr>
