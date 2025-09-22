@@ -11,25 +11,6 @@
 }
 
 @layer utilities {
-  /* Flex container with content centered both vertically and horizontally */
-  .flex-row-center {
-    @apply flex items-center justify-center;
-  }
-  .flex-col-center {
-    @apply flex flex-col items-center;
-  }
-  .link {
-    @apply text-blue-600 hover:underline;
-  }
-  .form-tag {
-    @apply text-sm text-black block;
-  }
-  .hint-text {
-    @apply text-xs text-gray-500 text-center;
-  }
-  .err-text {
-    @apply text-sm text-red-500;
-  }
 }
 
 /* Create custom reusable components */
@@ -59,82 +40,43 @@
     }
   }
 
+  /* Flex container with content centered both vertically and horizontally */
+  .flex-row-center {
+    @apply flex items-center justify-center;
+  }
+  .flex-col-center {
+    @apply flex flex-col items-center;
+  }
   /*  */
   .auth-card {
-    @apply max-w-md p-8 my-8 space-y-4
+    @apply scale-90 w-sm p-8 space-y-4
         bg-white 
-        rounded-lg shadow-md;
+        rounded-lg shadow-md
+        break-words;
     & a {
       @apply text-blue-600 hover:underline;
     }
+    & p {
+      @apply text-sm text-gray-500 text-center;
+    }
   }
-  /*  */
   .auth-header {
     @apply space-y-2;
     & h2 {
       @apply text-2xl font-bold text-center;
     }
     & p {
-      @apply text-xs text-gray-500 text-center;
+      @apply text-sm text-gray-500 text-center;
     }
   }
-  /*  */
-  .auth-form {
-    @apply space-y-3 mt-[2rem];
-    & button {
-      @apply flex items-center justify-center w-full
-        px-4 py-2  
-        bg-blue-600 text-base text-white 
-        border border-black rounded-lg  
-        hover:bg-blue-700
-        focus:outline-none focus:bg-blue-800;
-    }
-  }
-  .input-type-text {
-    @apply space-y-1;
-    /* input box */
-    & input {
-      @apply px-3 py-2 w-full
-            text-sm text-black
-            border border-black rounded-lg 
-            focus:outline-none focus:border-blue-500;
-    }
-    /* form tag */
-    & span {
-      @apply text-sm text-black block;
-    }
-    /* error text */
-    & p {
-      @apply text-sm text-red-500;
-    }
-  }
-  .input-type-chkbox {
-    @apply flex items-center;
-    /* input box */
-    & input {
-      @apply h-4 w-4 mr-2;
-    }
-    /* form tag */
-    & span {
-      @apply text-sm text-black block;
-    }
-  }
-  /*  */
   .auth-using {
     @apply space-y-2;
     & p {
       @apply text-sm text-gray-500 text-center;
     }
-    & button {
-      @apply flex items-center justify-center w-full
-            px-4 py-2  
-            bg-white text-sm text-black
-            border border-black rounded-lg  
-            hover:bg-gray-100
-            focus:outline-none focus:bg-gray-200;
-    }
     & img {
-      @apply h-5 w-5 mr-2;
+      @apply h-5 w-5;
     }
   }
+  /*  */
 }

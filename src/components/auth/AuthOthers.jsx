@@ -2,6 +2,7 @@ import fb_logo from '@/assets/fb_logo.png';
 import gg_logo from '@/assets/gg_logo.svg';
 
 import React, { useState } from 'react';
+import { Button, Form } from 'antd';
 
 const SignInHeader = () => {
   // 
@@ -19,12 +20,17 @@ const SignInUsing = () => {
   return (
     <div className="auth-using">
       <p>Or sign in using:</p>
-      <button>
-        <img src={gg_logo}/>Continue with Google
-      </button>
-      <button>
-        <img src={fb_logo}/>Continue with Facebook
-      </button>
+      <Form
+        layout="vertical"
+        size="large"
+      >
+        <Form.Item>
+          <Button block icon={<img src={gg_logo}/>}>Continue with Google</Button>
+        </Form.Item>
+        <Form.Item>
+          <Button block icon={<img src={fb_logo}/>}>Continue with Facebook</Button>
+        </Form.Item>
+      </Form>
     </div>
   )
 }
@@ -45,12 +51,17 @@ const SignUpUsing = () => {
   return (
     <div className="auth-using">
       <p>Or create an account using:</p>
-      <button>
-        <img src={gg_logo}/>Continue with Google
-      </button>
-      <button>
-        <img src={fb_logo}/>Continue with Facebook
-      </button>
+      <Form
+        layout="vertical"
+        size="large"
+      >
+        <Form.Item>
+          <Button block icon={<img src={gg_logo}/>}>Continue with Google</Button>
+        </Form.Item>
+        <Form.Item>
+          <Button block icon={<img src={fb_logo}/>}>Continue with Facebook</Button>
+        </Form.Item>
+      </Form>
     </div>
   )
 }

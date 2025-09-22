@@ -9,7 +9,7 @@ const SignInPage = () => {
         <SignInHeader/>
         <hr style={{visibility:'hidden'}}></hr>
         <SignInForm/>
-        <p className="hint-text">
+        <p >
           <a href="#">Forgot your password?</a>
         </p>
         <hr style={{visibility:'hidden'}}></hr>
@@ -25,17 +25,18 @@ const SignUpPage = () => {
     <div className="flex-row-center bg-gray-200">
       <div className="auth-card">
         <SignUpHeader/>
+        <hr style={{visibility:'hidden'}}></hr>
         <SignUpForm/>
-        <p className="hint-text">
+        <p>
           By creating an account, you agree to our <a href="#">Terms of Service</a>
         </p>
+        <hr style={{visibility:'hidden'}}></hr>
         <hr></hr>
         <SignUpUsing/>
       </div>
     </div>
   );
 };
-
 
 
 export {SignInPage, SignUpPage}
