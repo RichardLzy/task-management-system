@@ -1,9 +1,17 @@
-import { Layout, Menu, Popconfirm, Input } from "antd";
-import {HomeOutlined, FolderOutlined, CheckCircleOutlined, CalendarOutlined, MailOutlined, SettingOutlined, LogoutOutlined} from '@ant-design/icons';
+import "./index.css";
 
+import { Layout, Menu, Input, Popconfirm } from "antd";
+import {
+  HomeOutlined, 
+  FolderOutlined, 
+  CheckCircleOutlined, 
+  CalendarOutlined, 
+  MailOutlined, 
+  SettingOutlined, 
+  LogoutOutlined
+} from '@ant-design/icons';
 import Logo from "@/components/Logo";
 
-import "./index.css";
 import { Outlet, useNavigate } from "react-router-dom";
 
 const { Header, Sider } = Layout
@@ -64,8 +72,12 @@ const HomeLayout = ()=>{
             style={{ width: 250 }}
           />
           <div className="flex-col-center flex-shrink-0 w-32">
-            <div>user info</div>
-            <div>logout</div>
+            <span>user name</span>
+            <span>
+              <Popconfirm title="Confirm to log out" okText="Log out" cancelText="Stay">
+                <LogoutOutlined/> Logout
+              </Popconfirm>
+            </span>
           </div>
         </Header>
       </div>
