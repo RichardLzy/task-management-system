@@ -3,6 +3,7 @@ import gg_logo from '@/assets/gg_logo.svg';
 
 import React, { useState } from 'react';
 import { Button, Form } from 'antd';
+import { Link } from "react-router-dom";
 
 const SignInHeader = () => {
   // 
@@ -10,7 +11,7 @@ const SignInHeader = () => {
     <div className='auth-header'>
       <h2>Sign in</h2>
       <p>
-        New to Our Product? <a href="#">Create an Account</a>
+        New to Our Product? <Link to="/signup">Create an Account</Link>
       </p>
     </div>        
   )
@@ -41,7 +42,7 @@ const SignUpHeader = () => {
     <div className='auth-header'>
       <h2>Create an Account</h2>
       <p>
-        Have an Account? <a href="#">Sign In</a>
+        Have an Account? <Link to="/signin">Sign In</Link>
       </p>
     </div>        
   )
