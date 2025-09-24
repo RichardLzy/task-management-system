@@ -65,9 +65,9 @@ body {
   }
   /*  */
   .auth-card {
-    @apply scale-90 w-sm p-8 space-y-4
-        bg-white 
-        rounded-lg shadow-md
+    @apply scale-100 w-sm p-6 space-y-4
+        bg-white border border-gray-200
+        rounded-lg shadow-sm
         break-words;
     & a {
       @apply text-blue-600 hover:underline;

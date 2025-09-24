@@ -4,7 +4,7 @@ import {SignInHeader, SignInUsing, SignUpHeader, SignUpUsing} from '@/components
 
 const SignInPage = () => {
   return (
-    <div className="flex-row-center bg-gray-200">
+    <div className="flex-row-center pt-15">
       <div className="auth-card">
         <SignInHeader/>
         <hr style={{visibility:'hidden'}}></hr>
@@ -22,7 +22,7 @@ const SignInPage = () => {
 
 const SignUpPage = () => {
   return (
-    <div className="flex-row-center bg-gray-200">
+    <div className="flex-row-center pt-15">
       <div className="auth-card">
         <SignUpHeader/>
         <hr style={{visibility:'hidden'}}></hr>

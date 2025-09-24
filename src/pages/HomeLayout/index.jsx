@@ -58,7 +58,7 @@ const HomeLayout = ()=>{
     const path = route.key
     nagivate(path)
   }
-  // Keep navigation highlighted.
+  // Keep sidebar navi highlighted.
   const location = useLocation()
   //
   return (
