@@ -12,11 +12,13 @@
     "server:version": "json-server --version"
   },
   "dependencies": {
+    "@reduxjs/toolkit": "^2.9.0",
     "@tailwindcss/vite": "^4.1.11",
     "antd": "^5.27.4",
     "axios": "^1.12.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "react-redux": "^9.2.0",
     "react-router-dom": "^7.9.1",
     "tailwindcss": "^4.1.11"
   },
