@@ -12,7 +12,7 @@ import {
 } from '@ant-design/icons';
 import Logo from "@/components/Logo";
 
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
 const { Header, Sider } = Layout
 const {Search} = Input
@@ -52,15 +52,19 @@ const items = [
 
 
 const HomeLayout = ()=>{
+  //
   const nagivate = useNavigate()
   const onMenuClick = (route) => {
     const path = route.key
     nagivate(path)
   }
+  // Keep navigation highlighted.
+  const location = useLocation()
+  //
   return (
     <Layout >
       {/* Header */}
-      <div className="header-container">
+      <div className="home-header-container">
         <Header className="flex-row-btw">
           <Logo/>
           <Search
@@ -69,7 +73,7 @@ const HomeLayout = ()=>{
             enterButton="Search"
             size="default"
             onSearch={onSearch}
-            style={{ width: 250 }}
+            style={{ width: 300 }}
           />
           <div className="flex-col-center flex-shrink-0 w-32">
             <span>user name</span>
@@ -81,14 +85,14 @@ const HomeLayout = ()=>{
           </div>
         </Header>
       </div>
-      {/*  */}
+      {/* Under header */}
       <Layout>
         {/* Sidebar */}
-        <div className="header-container">
+        <div className="home-header-container">
           <Sider className="scroll-container">
             <Menu
               mode="inline"
-              defaultSelectedKeys={['1']}
+              selectedKeys={location.pathname}
               onClick={onMenuClick}
               items={items}
             >
@@ -97,8 +101,8 @@ const HomeLayout = ()=>{
         </div>
         {/* Content */}
         <Layout className="scroll-container">
-          <div className="p-8 min-h-200"> 
-            {/*  */}
+          <div className="p-4 min-h-200"> 
+            {/* Secondary route outlet */}
             <Outlet/> 
           </div>
         </Layout>
