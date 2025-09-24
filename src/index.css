@@ -1,3 +1,11 @@
+html,
+body {
+  height: 100%;
+}
+#root {
+  height: 100%;
+}
+
 @import "tailwindcss"; /* Import Tailwind CSS base, components, and utilities */
 
 /* * {
@@ -39,10 +47,18 @@
       @apply w-full bg-transparent py-2 sm:pr-10 pl-2 text-base outline-hidden;
     }
   }
-
+  .header-container {
+    @apply bg-white pt-3 pb-3 border-b;
+  }
+  .scroll-container {
+    @apply overflow-y-auto;
+  }
   /* Flex container with content centered both vertically and horizontally */
   .flex-row-center {
-    @apply flex items-center justify-center;
+    @apply flex justify-center items-center;
+  }
+  .flex-row-btw {
+    @apply flex justify-between items-center;
   }
   .flex-col-center {
     @apply flex flex-col items-center;
