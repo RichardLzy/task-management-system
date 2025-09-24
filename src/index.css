@@ -19,6 +19,23 @@ body {
 }
 
 @layer utilities {
+  /* Flex container with content centered both vertically and horizontally */
+  .flex-row-center {
+    @apply flex justify-center items-center;
+  }
+  .flex-row-btw {
+    @apply flex justify-between items-center;
+  }
+  .flex-col-center {
+    @apply flex flex-col items-center;
+  }
+  .scroll-container {
+    @apply overflow-y-auto;
+  }
+  /*  */
+  .clickable {
+    @apply cursor-pointer hover:text-blue-600;
+  }
 }
 
 /* Create custom reusable components */
@@ -49,19 +66,6 @@ body {
   }
   .home-header-container {
     @apply bg-white pt-3 pb-3 border-b;
-  }
-  .scroll-container {
-    @apply overflow-y-auto;
-  }
-  /* Flex container with content centered both vertically and horizontally */
-  .flex-row-center {
-    @apply flex justify-center items-center;
-  }
-  .flex-row-btw {
-    @apply flex justify-between items-center;
-  }
-  .flex-col-center {
-    @apply flex flex-col items-center;
   }
   /*  */
   .auth-card {

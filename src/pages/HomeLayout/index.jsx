@@ -76,8 +76,8 @@ const HomeLayout = ()=>{
             style={{ width: 300 }}
           />
           <div className="flex-col-center flex-shrink-0 w-32">
-            <span>user name</span>
-            <span>
+            <span className="text-md">user name</span>
+            <span className="clickable text-xs">
               <Popconfirm title="Confirm to log out" okText="Log out" cancelText="Stay">
                 <LogoutOutlined/> Logout
               </Popconfirm>
