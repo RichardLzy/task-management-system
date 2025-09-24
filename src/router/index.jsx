@@ -1,19 +1,50 @@
 // Import function to create browser-based router
 import { createBrowserRouter } from "react-router-dom"; 
 // Import page components
+import {SignInPage, SignUpPage} from "@/pages/AuthPages";
 import HomeLayout from "@/pages/HomeLayout";
 import DashBoardPage from "@/pages/DashboardPage";
-import {SignInPage, SignUpPage} from "@/pages/AuthPages";
+import ProjectsPage from "@/pages/ProjectsPage";
+import MyTaskPage from "@/pages/MyTaskPage";
+import EventsPage from "@/pages/EventsPage";
+import InboxPage from "@/pages/InboxPage";
+import SettingsPage from "@/pages/SettingsPage";
 
 
 // Create and configure application routes
 const router = createBrowserRouter([
   {
     path: "/", // Root URL path (e.g., https://example.com/)
-    element: <HomeLayout /> // Component to render at root path
+    element: <HomeLayout />, // Component to render at root path
+    children:[
+      {
+        path:'dashboard',
+        element: <DashBoardPage />
+      },
+      {
+        path:'projects',
+        element: <ProjectsPage />
+      },
+      {
+        path:'mytask',
+        element: <MyTaskPage />
+      },
+      {
+        path:'events',
+        element: <EventsPage />
+      },
+      {
+        path:'inbox',
+        element: <InboxPage />
+      },
+      {
+        path:'settings',
+        element: <SettingsPage />
+      },
+    ]
   },
   {
-    path: "/dashboard",
+    path: "/dashboardold",
     element: <DashBoardPage />
   },
   {

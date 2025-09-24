@@ -1,44 +1,57 @@
 import { Layout, Menu, Popconfirm, Input } from "antd";
-import {HomeOutlined, DiffOutlined, EditOutlined, LogoutOutlined} from '@ant-design/icons';
+import {HomeOutlined, FolderOutlined, CheckCircleOutlined, CalendarOutlined, MailOutlined, SettingOutlined, LogoutOutlined} from '@ant-design/icons';
 
 import Logo from "@/components/Logo";
 
 import "./index.css";
+import { Outlet, useNavigate } from "react-router-dom";
 
 const { Header, Sider } = Layout
 const {Search} = Input
 const onSearch = (value, _e, info) => console.log(info?.source, value);
 const items = [
   {
-    key:'1',
+    key:'/dashboard',
     label:'Dashboard',
     icon: <HomeOutlined/>
   },
   {
-    key: '2',
+    key: '/projects',
     label: 'Projects',
+    icon: <FolderOutlined/>
   },
   {
-    key: '3',
+    key: '/mytask',
     label: 'My Task',
+    icon: <CheckCircleOutlined/>
   },
   {
-    key: '4',
+    key: '/events',
     label: 'Events',
+    icon: <CalendarOutlined/>
   },
   {
-    key: '5',
+    key: '/inbox',
     label: 'Inbox',
+    icon: <MailOutlined/>
   },
   {
-    key: '6',
+    key: '/settings',
     label: 'Settings',
+    icon: <SettingOutlined/>
   },
 ]
 
+
 const HomeLayout = ()=>{
+  const nagivate = useNavigate()
+  const onMenuClick = (route) => {
+    const path = route.key
+    nagivate(path)
+  }
   return (
     <Layout >
+      {/* Header */}
       <div className="header-container">
         <Header className="flex-row-btw">
           <Logo/>
@@ -56,20 +69,25 @@ const HomeLayout = ()=>{
           </div>
         </Header>
       </div>
+      {/*  */}
       <Layout>
+        {/* Sidebar */}
         <div className="header-container">
           <Sider className="scroll-container">
             <Menu
               mode="inline"
               defaultSelectedKeys={['1']}
+              onClick={onMenuClick}
               items={items}
             >
             </Menu>
           </Sider>
         </div>
+        {/* Content */}
         <Layout className="scroll-container">
           <div className="p-8 min-h-200"> 
-            content
+            {/*  */}
+            <Outlet/> 
           </div>
         </Layout>
       </Layout>
