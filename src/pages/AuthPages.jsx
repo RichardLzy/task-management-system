@@ -12,9 +12,9 @@ const SignInPage = () => {
         <p >
           <a href="#">Forgot your password?</a>
         </p>
-        <hr style={{visibility:'hidden'}}></hr>
+        {/* <hr style={{visibility:'hidden'}}></hr>
         <hr></hr>
-        <SignInUsing/>
+        <SignInUsing/> */}
       </div>
     </div>
   );
@@ -30,9 +30,9 @@ const SignUpPage = () => {
         <p>
           By creating an account, you agree to our <a href="#">Terms of Service</a>
         </p>
-        <hr style={{visibility:'hidden'}}></hr>
+        {/* <hr style={{visibility:'hidden'}}></hr>
         <hr></hr>
-        <SignUpUsing/>
+        <SignUpUsing/> */}
       </div>
     </div>
   );
