@@ -1,13 +1,21 @@
-import React, { useState } from 'react';
-
-import { LockOutlined, UserOutlined } from '@ant-design/icons';
-import { Button, Checkbox, Form, Input, Flex } from 'antd';
-
 import './index.css';
 
+import { Button, Checkbox, Form, Input, Flex, message } from 'antd';
+
+import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { fetchLogin } from '@/store/modules/user';
+
 const SignInForm = () => {
-  const onFinish = (values) => {
-    console.log('Received values of form: ', values);
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
+  const onFinish = async (values) => { 
+    console.log('Received values of signin form: ', values);
+    //
+    await dispatch(fetchLogin(values))
+    //
+    navigate('/')
+    message.success('Log in succuss')
   };
   return (
   <div>
