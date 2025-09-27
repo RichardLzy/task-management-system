@@ -13,6 +13,9 @@ import {
 import Logo from "@/components/Logo";
 
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { useEffect } from "react";
+import { clearUserInfo, fetchUserInfo } from "@/store/modules/user";
 
 const { Header, Sider } = Layout
 const {Search} = Input
@@ -52,14 +55,24 @@ const items = [
 
 
 const HomeLayout = ()=>{
-  //
+  // Sidebar click logic
   const nagivate = useNavigate()
-  const onMenuClick = (route) => {
+  const onSidebarClick = (route) => {
     const path = route.key
     nagivate(path)
   }
-  // Keep sidebar navi highlighted.
-  const location = useLocation()
+  const location = useLocation() // Get current page path to keep sidebar highlighted according to page.
+  // Get user info
+  const dispatch = useDispatch()
+  useEffect(()=>{
+    dispatch(fetchUserInfo())
+  }, [dispatch])
+  // const username = useSelector(state=>state["user-slice"].userInfo.name)
+  // Log out logic
+  const onLogout = () =>{
+    dispatch(clearUserInfo())
+    nagivate('/signin')
+  }
   //
   return (
     <Layout >
@@ -76,9 +89,10 @@ const HomeLayout = ()=>{
             style={{ width: 300 }}
           />
           <div className="flex-col-center flex-shrink-0 w-32">
-            <span className="text-md">user name</span>
+            {/* <span className="text-md">user name: {username}</span> */}
+            <span className="text-md">user name:</span>
             <span className="clickable text-xs">
-              <Popconfirm title="Confirm to log out" okText="Log out" cancelText="Stay">
+              <Popconfirm title="Confirm to log out" okText="Log out" cancelText="Stay" onConfirm={onLogout}>
                 <LogoutOutlined/> Logout
               </Popconfirm>
             </span>
@@ -93,7 +107,7 @@ const HomeLayout = ()=>{
             <Menu
               mode="inline"
               selectedKeys={location.pathname}
-              onClick={onMenuClick}
+              onClick={onSidebarClick}
               items={items}
             >
             </Menu>

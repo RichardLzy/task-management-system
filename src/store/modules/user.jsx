@@ -1,50 +1,58 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { request } from "@/utils";
-import { setTokenLS, getTokenLS } from "@/utils";
+import { setTokenLS, getTokenLS, removeTokenLS } from "@/utils";
+import { loginAPI, getProfileAPI } from "@/apis/user";
 
-//
+// Create a Redux slice for managing user-related state (token and user information)
 const userSlice = createSlice({
   name:"user-slice",
+  // Initial state: retrieve token from localStorage if it exists, empty user info initially
   initialState:{
-    token: getTokenLS() || ''
+    token: getTokenLS() || '',
+    userInfo: {},
   },
+  // Reducer functions to update the state
   reducers:{
-    setToken (state, action){
+    // Set the authentication token in both Redux state and localStorage
+    setUserToken (state, action){
       state.token = action.payload
       setTokenLS(action.payload) //
-    }
+    },
+    // Set user information in Redux state
+    setUserInfo (state, action){
+      state.userInfo = action.payload
+    },
+    // Clear all user-related state and remove token from localStorage (logout)
+    clearUserInfo (state){
+      state.token=''
+      state.userInfo={}
+      removeTokenLS()
+    },
   }
 })
+// Extract action creators from the slice
+const {setUserToken, setUserInfo, clearUserInfo} = userSlice.actions
+// Extract the reducer to be used in Redux store configuration
+const userSliceReducer = userSlice.reducer
 
-//
-const {setToken} = userSlice.actions
-//
-const userReducer = userSlice.reducer
-
-//
-const mockRes = {
-  data: {
-    token: 'fake_token', 
-    refresh_token: 'fake_refresh_token', 
-    userInfo: { 
-      id: '10086',
-      name: 'Test User',
-      avatar: 'https://picsum.photos/200'
-    },
-    code: 200, 
-    message: 'log in sucess' 
-  }
-};
+// Async action creator to handle user login
 const fetchLogin = (loginForm) => {
   return async (dispatch) => {
-    //
-    // const res = await request.post('/authorizations', loginForm) // from backend
-    //
-    // dispatch(setToken(res.data.token))
-    dispatch(setToken(mockRes.data.token)) //  delete
+    // Call login API with user credentials
+    const res = await loginAPI(loginForm)
+    // Dispatch setToken action to update state with the received token
+    dispatch(setUserToken(res.data.token))
   }
 }
+// Async action creator to fetch user profile information
+const fetchUserInfo = () => {
+  return async (dispatch) => {
+    // Call API to get user profile data
+    const res = await getProfileAPI()
+    // Dispatch setUserInfo action to update state with user details
+    dispatch(setUserInfo(res.data))
+  }
+} 
 
-
-export {fetchLogin ,setToken}
-export default userReducer
+export default userSliceReducer
+export {clearUserInfo}
+export {fetchLogin, fetchUserInfo}
