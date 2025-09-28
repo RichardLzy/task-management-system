@@ -119,6 +119,18 @@ export async function updateClubEvent(eventId, event_name, event_start, event_en
                                   WHERE event_id  = ?`, [event_name, event_start, event_end, club_id, eventId])
   return event
 }
+// Get count of users joined in a Club Event
+export async function getCountInClubEvent(eventId) {
+  const [rows] = await pool.query(`SELECT COUNT(acc_id) AS userCount FROM account_club_event
+                                  WHERE event_id =?`, [eventId]);
+  return rows[0].userCount;
+}
+// Get all events that a particular user is in
+export async function getAllEventsForAccount(accountId) {
+  const [events] = await pool.query(`SELECT event_id FROM account_club_event
+                                  WHERE acc_id =? AND join_status = 'Y'`, [accountId]);
+  return events;
+}
 //Get Projects by status
 export async function getProjectsByStatus(status) {
   const [rows] = await pool.query('SELECT * FROM project WHERE project_status = ?', [status])
