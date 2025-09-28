@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS account_task;
 DROP TABLE IF EXISTS project;
 DROP TABLE IF EXISTS club;
 DROP TABLE IF EXISTS club_event;
+DROP TABLE IF EXISTS account_club_event;
 /*end of drop table statements*/
 
 -- ACCOUNT
