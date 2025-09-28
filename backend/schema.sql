@@ -96,6 +96,16 @@ CREATE TABLE club_event (
 
 ALTER TABLE club_event AUTO_INCREMENT = 1;
 
+-- ACCOUNT_CLUB_EVENT 
+CREATE TABLE account_club_event (
+    acc_id              INT  NOT NULL COMMENT 'Account identifier (ID)',
+    event_id            INT  NOT NULL COMMENT 'Club Identifier (ID)',
+    join_status         CHAR(1) NOT NULL COMMENT "'Y' for joined and 'N' for not joined",
+    PRIMARY KEY (acc_id, event_id)
+);
+
+ALTER TABLE account_club_event ADD CONSTRAINT account_club_event_chk CHECK (join_status IN ('Y', 'N'));
+
 -- Add all missing FK Constraints below here
 ALTER TABLE account
     ADD CONSTRAINT account_role_account_fk FOREIGN KEY ( role_id )
@@ -118,12 +128,20 @@ ALTER TABLE account_task
         REFERENCES account ( acc_id );
 
 ALTER TABLE account_task
-    ADD CONSTRAINT task_account_task_fk FOREIGN KEY ( task_id)
+    ADD CONSTRAINT task_account_task_fk FOREIGN KEY ( task_id )
         REFERENCES task ( task_id );
 
 ALTER TABLE club_event
     ADD CONSTRAINT club_club_event_fk FOREIGN KEY ( club_id )
         REFERENCES club ( club_id );
+
+ALTER TABLE account_club_event
+    ADD CONSTRAINT account_account_club_event_fk FOREIGN KEY ( acc_id )
+        REFERENCES account ( acc_id );
+
+ALTER TABLE account_club_event
+    ADD CONSTRAINT club_event_account_club_event_fk FOREIGN KEY ( event_id )
+        REFERENCES club_event ( event_id );
     
     
 
