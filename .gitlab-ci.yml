@@ -1,0 +1,30 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  IMAGE: gcr.io/$GCP_PROJECT/$SERVICE_NAME
+
+before_script:
+  # Authenticate with Google Cloud using the service account JSON
+  - echo "$GOOGLE_CLOUD_KEYFILE_JSON" > key.json
+  - gcloud auth activate-service-account --key-file=key.json
+  - gcloud config set project $GCP_PROJECT
+  - gcloud config set run/region $REGION
+
+build:
+  stage: build
+  script:
+    # Build and push Docker image to GCP Artifact Registry
+    - gcloud builds submit --tag $IMAGE .
+
+deploy:
+  stage: deploy
+  script:
+    # Deploy to Cloud Run with SQL connection + env vars
+    - gcloud run deploy $SERVICE_NAME \
+        --image $IMAGE \
+        --add-cloudsql-instances $INSTANCE_CONNECTION_NAME \
+        --set-env-vars INSTANCE_CONNECTION_NAME="$INSTANCE_CONNECTION_NAME",DB_USER="$DB_USER",DB_PASS="$DB_PASS",DB_NAME="$DB_NAME" \
+        --platform managed \
+        --allow-unauthenticated
