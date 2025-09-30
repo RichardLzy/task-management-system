@@ -11,14 +11,15 @@ before_script:
   - gcloud config set run/region $REGION
   - gcloud config set run/platform managed
 
-deploy-backend:
+deploy:
   stage: deploy
+  tags:
+    - fit2099
+  image: google/cloud-sdk:slim
   script:
-    - cd task-backend
-    - npm ci
-    - npm run build
-    - gcloud builds submit --tag gcr.io/$GCP_PROJECT/$SERVICE_NAME .
-    - gcloud run deploy $SERVICE_NAME \
-        --image gcr.io/$GCP_PROJECT/$SERVICE_NAME \
-        --allow-unauthenticated \
-        --set-env-vars INSTANCE_CONNECTION_NAME=$INSTANCE_CONNECTION_NAME,DB_USER=$DB_USER,DB_PASS=$DB_PASS,DB_NAME=$DB_NAME
+    - echo $GOOGLE_CLOUD_KEYFILE_JSON > key.json
+    - gcloud auth activate-service-account --key-file=key.json
+    - gcloud config set project $GCP_PROJECT
+    - gcloud builds submit --tag gcr.io/$GCP_PROJECT/$SERVICE_NAME ./task-backend
+    - gcloud run deploy $SERVICE_NAME --image gcr.io/$GCP_PROJECT/$SERVICE_NAME --region $REGION --platform managed --allow-unauthenticated --set-env-vars INSTANCE_CONNECTION_NAME=$INSTANCE_CONNECTION_NAME,DB_USER=$DB_USER,DB_PASS=$DB_PASS,DB_NAME=$DB_NAME
+
