@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {  // Compiler options: configure JavaScript/TypeScript module resolution rules
+    "baseUrl": ".",     // Base directory for module resolution, set to project root (where jsconfig.json is located)
+    "paths": {          // Path mapping: define custom path alias rules
+      "@/*": ["src/*"],  // Specific mapping: resolves paths starting with "@/" to the "src/" directory
+      "@comp/*": ["src/components/*"],
+    }
+  },
+  "include": ["src"],   // Inclusion range: specifies directories/files that IDE should parse, only includes contents under src directory
+  "exclude": ["node_modules"]  // Exclusion range: specifies directories that IDE should not parse, node_modules contains third-party dependencies
+}
