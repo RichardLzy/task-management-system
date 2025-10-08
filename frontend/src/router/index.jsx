@@ -14,7 +14,7 @@ import AddEventPage from "@/pages/AddEventPage/AddEventPage.jsx";
 
 
 // Create and configure application routes
-const router = createBrowserRouter([
+const appRouter = createBrowserRouter([
   {
     path: "/", // Root URL path (e.g., https://example.com/)
     element: <HomeLayout />, // Component to render at root path
@@ -67,4 +67,4 @@ const router = createBrowserRouter([
     },
 ])
 
-export default router
+export default appRouter
