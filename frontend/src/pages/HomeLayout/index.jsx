@@ -61,16 +61,6 @@ const HomeLayout = ()=>{
     const path = route.key
     nagivate(path)
   }
-<<<<<<< HEAD:src/pages/HomeLayout/index.jsx
-  // Keep sidebar navi highlighted.
-  const location = useLocation()
-
-    const getSelectedKey = () => {
-      const matchedItem = items.find((item) =>
-          location.pathname.startsWith(item.key)
-      )
-    }
-=======
   const location = useLocation() // Get current page path to keep sidebar highlighted according to page.
   // Get user info
   const dispatch = useDispatch()
@@ -83,7 +73,6 @@ const HomeLayout = ()=>{
     dispatch(clearUserInfo())
     nagivate('/signin')
   }
->>>>>>> 56ac49c92da43c4d8fb9c2b55fdfce3d470ec66d:frontend/src/pages/HomeLayout/index.jsx
   //
   return (
     <Layout >
@@ -117,13 +106,8 @@ const HomeLayout = ()=>{
           <Sider className="scroll-container">
             <Menu
               mode="inline"
-<<<<<<< HEAD:src/pages/HomeLayout/index.jsx
-              selectedKeys={getSelectedKey()}
-              onClick={onMenuClick}
-=======
               selectedKeys={location.pathname}
               onClick={onSidebarClick}
->>>>>>> 56ac49c92da43c4d8fb9c2b55fdfce3d470ec66d:frontend/src/pages/HomeLayout/index.jsx
               items={items}
             >
             </Menu>
