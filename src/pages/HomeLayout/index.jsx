@@ -60,6 +60,12 @@ const HomeLayout = ()=>{
   }
   // Keep sidebar navi highlighted.
   const location = useLocation()
+
+    const getSelectedKey = () => {
+      const matchedItem = items.find((item) =>
+          location.pathname.startsWith(item.key)
+      )
+    }
   //
   return (
     <Layout >
@@ -92,7 +98,7 @@ const HomeLayout = ()=>{
           <Sider className="scroll-container">
             <Menu
               mode="inline"
-              selectedKeys={location.pathname}
+              selectedKeys={getSelectedKey()}
               onClick={onMenuClick}
               items={items}
             >

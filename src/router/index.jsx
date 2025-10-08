@@ -9,6 +9,8 @@ import MyTaskPage from "@/pages/MyTaskPage";
 import EventsPage from "@/pages/EventsPage";
 import InboxPage from "@/pages/InboxPage";
 import SettingsPage from "@/pages/SettingsPage";
+import NotFoundPage from "@/pages/NotFoundPage/NotFoundPage.jsx";
+import AddEventPage from "@/pages/AddEventPage/AddEventPage.jsx";
 
 
 // Create and configure application routes
@@ -31,8 +33,12 @@ const router = createBrowserRouter([
       },
       {
         path:'events',
-        element: <EventsPage />
+        element: <EventsPage />,
       },
+        {
+            path:'events/add',
+            element: <AddEventPage />,
+        },
       {
         path:'inbox',
         element: <InboxPage />
@@ -55,6 +61,10 @@ const router = createBrowserRouter([
     path: "/signup",
     element: <SignUpPage />
   },
+    {
+        path: "*",
+        element: <NotFoundPage />
+    },
 ])
 
 export default router
