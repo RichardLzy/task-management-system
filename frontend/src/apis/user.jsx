@@ -5,7 +5,7 @@ import { baseAPI } from "@/utils"
 // Login request.
 export function loginAPI(formdata){
   return baseAPI({
-    url:'/authorizations',
+    url:'/accounts',
     method:'POST',
     data: formdata
   })
@@ -13,7 +13,7 @@ export function loginAPI(formdata){
 // Get user information.
 export function getProfileAPI(){
   return baseAPI({
-    url:'/user/profile',
+    url:'/accounts',
     method:'GET',
   })
 }

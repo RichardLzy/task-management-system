@@ -10,10 +10,8 @@ const SignInForm = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const onFinish = async (values) => { 
-    // console.log('Received values of signin form: ', values);
-    //
+    console.log('SignInForm: ', values);
     // await dispatch(fetchLogin(values))
-    //
     navigate('/')
     message.success('Log in succuss')
   };
@@ -64,8 +62,10 @@ const SignInForm = () => {
 };
 
 const SignUpForm = () => {
+  const navigate = useNavigate()
   const onFinish = (values) => {
-    console.log('Received values of form: ', values);
+    console.log('SignUpForm: ', values);
+    navigate('/signin')
   };
   return (
   <div>
