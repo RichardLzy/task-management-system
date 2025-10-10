@@ -5,38 +5,29 @@ const DetailItem = ({ label, value }) => (
   </div>
 );
 
-//
 const TaskDetail = ({ task }) => {
-  //
-  if (!task) return <div>Select a task to view details</div>;
-  //
-  const { priority, status, dateAdded, deadline, participants } = task.details;
+  const { priority, status, dateAdded, deadline, participants } = task?.details || {};
+  
   const detailItems = [
-    { label: 'Description', value: task.description },
-    { label: 'Priority', value: priority },
-    { label: 'Status', value: status },
-    { label: 'Date added', value: dateAdded },
-    { label: 'Deadline', value: deadline },
-    { label: 'Participants', value: participants },
+    { id: 'description', label: 'Description', value: task?.description },
+    { id: 'priority', label: 'Priority', value: priority },
+    { id: 'status', label: 'Status', value: status },
+    { id: 'dateAdded', label: 'Date added', value: dateAdded },
+    { id: 'deadline', label: 'Deadline', value: deadline },
+    { id: 'participants', label: 'Participants', value: participants },
   ];
-  //
+
   return (
-    <div className="space-y-1">
-      {detailItems.map((item, index) => (
+    <div className="space-y-1 overflow-hidden">
+      {detailItems.map((item) => (
         <DetailItem 
-          key={index} 
+          key={item.id}  // 使用唯一id作为key，而非索引
           label={item.label} 
           value={item.value} 
         />
       ))}
-      {/* <button className="bg-green-600 text-white px-4 py-2 rounded mr-2 mt-2">
-        Become a participant
-      </button>
-      <button className="bg-red-600 text-white px-4 py-2 rounded mt-2">
-        Close task
-      </button> */}
     </div>
   );
 };
 
-export default TaskDetail
+export default TaskDetail;

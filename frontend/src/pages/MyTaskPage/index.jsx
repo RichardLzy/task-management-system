@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import {TaskCard} from '@/components/mytask/TaskSection';
+import React, { useState, useCallback } from 'react';
+import { TaskCard } from '@/components/mytask/TaskSection';
 import TaskComment from '@/components/mytask/TaskComment';
 import TaskDetail from '@/components/mytask/TaskDetail';
 
@@ -61,29 +61,29 @@ const MyTaskPage = () => {
     setActiveTaskId(taskId);
   };
 
-  // Get currently active task from state
+  // Get currently active task from state with safety check
   const activeTask = tasks.find((task) => task.id === activeTaskId) || null; 
 
-  // Key: Add callback function for updating comments
-  const updateTaskComments = (taskId, newComments) => {
+  // Key: Use useCallback to memoize the callback (prevents unnecessary re-renders)
+  const updateTaskComments = useCallback((taskId, newComments) => {
     setTasks(prevTasks => 
       prevTasks.map(task => 
         task.id === taskId 
-          ? { ...task, comments: newComments }  // Update comments for the corresponding task
+          ? { ...task, comments: Array.isArray(newComments) ? newComments : [] }  // Add array check
           : task 
       )
     );
-  };
+  }, []);
   
   return (
     <div className="flex space-x-2">
+      {/*  */}
       <div 
         className="
-        w-[25%] max-h-screen  // Fixed: Use max-h-screen instead of max-h-100
-        bg-white
-        space-y-2 p-1 rounded
-        overflow-y-auto  // Add scrolling
-        thin-scrollbar  // Use previously defined thin scrollbar style
+        w-[25%] max-h-screen 
+        space-y-2 rounded
+        overflow-y-auto 
+        thin-scrollbar  
         "
       >
         { 
@@ -99,19 +99,33 @@ const MyTaskPage = () => {
           )))
         }
       </div>
+      {/*  */}
       <div className={`w-[25%] p-2 rounded ${activeTask === null ? "bg-blue-100" : "bg-blue-300"}`}>
-        <TaskDetail task={activeTask} />
+        {activeTask ? (
+          <TaskDetail task={activeTask} />
+        ) : (
+          <div className="h-full flex items-center justify-center text-gray-500">
+            Select a task to view details
+          </div>
+        )}
       </div>
+      {/*  */}
       <div className={`w-[50%] p-2 rounded ${activeTask === null ? "bg-blue-100" : "bg-blue-300"}`}>
-        {/* Key: Pass the comment update callback function */}
-        <TaskComment 
-          task={activeTask} 
-          onUpdateComments={updateTaskComments} 
-        />
+        {/* Only render TaskComment when activeTask exists */}
+        {activeTask && (
+          <TaskComment 
+            task={activeTask} 
+            onUpdateComments={updateTaskComments} 
+          />
+        )}
+        {!activeTask && (
+          <div className="h-full flex items-center justify-center text-gray-500">
+            Select a task to view and add comments
+          </div>
+        )}
       </div>
     </div>
   );
 };
 
 export default MyTaskPage;
-    
