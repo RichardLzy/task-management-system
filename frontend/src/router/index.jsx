@@ -9,7 +9,7 @@ import MyTaskPage from "@/pages/MyTaskPage";
 import EventsPage from "@/pages/EventsPage";
 import InboxPage from "@/pages/InboxPage";
 import SettingsPage from "@/pages/SettingsPage";
-import NotFoundPage from "@/pages/NotFoundPage/NotFoundPage.jsx";
+import NotFoundPage from "@/pages/NotFoundPage.jsx";
 import AddEventPage from "@/pages/AddEventPage/AddEventPage.jsx";
 
 
