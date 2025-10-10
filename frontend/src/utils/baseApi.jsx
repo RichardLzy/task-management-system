@@ -4,8 +4,9 @@ import appRouter from "@/router";
 
 // Create a custom Axios instance.
 const baseAPI = axios.create({
-  baseURL:"/api", // Backend API base address (to be filled in, e.g. "https://api.example.com").
-  timeout:5000 // Request timeout period (5 seconds).
+  baseURL:"/api", 
+  timeout:5000, // Request timeout period (5 seconds).
+  headers: { 'Content-Type': 'application/json' }
 })
 
 // Request interceptor - handles logic before the request is sent.
