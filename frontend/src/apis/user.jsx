@@ -2,10 +2,10 @@
 
 import { baseAPI } from "@/utils"
 
-// Register request (新增注册接口封装)
+// Register request
 export function registerAPI(formdata) {
   return baseAPI({
-    url: '/account',  // 对应后端注册接口地址
+    url: '/account',
     method: 'POST',
     data: formdata
   });

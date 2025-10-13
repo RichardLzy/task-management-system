@@ -17,7 +17,6 @@ const SignUpForm = () => {
     console.log('SignUpForm: ', values);
     setLoading(true);
     try{
-      // 1. 补充后端需要的非用户输入字段
       const submitData = {
         ...values, 
         fname: "test_fname",
@@ -32,17 +31,14 @@ const SignUpForm = () => {
     catch(error){
       let errorMsg = 'Registration failed';
       if (error.response?.data?.error) {
-        // 后端返回的具体错误信息（如用户名已存在）
         errorMsg = error.response.data.error;
       } else if (error.message) {
-        // Axios错误信息（如网络超时）
         errorMsg = error.message;
       }
       message.error(errorMsg);
       console.error('Registration error:', error);
     }
     finally {
-      // 无论成功失败，都结束加载状态
       setLoading(false);
     }
   };
