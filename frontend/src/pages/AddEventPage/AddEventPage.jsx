@@ -15,7 +15,6 @@ const AddEventPage = () => {
         endTime: null,
         endDate: null,
         location: '',
-        notifyBefore: 30
     });
 
     const [errors, setErrors] = useState({});
@@ -30,10 +29,19 @@ const AddEventPage = () => {
         endTime: string().required("Event end time is required"),
         endDate: date().required("Event end date is required"),
         location: string().required("Event location is required"),
-        notifyBefore: number().required("Notify before is required"),
     })
 
     const [categories, setCategories] = useState(['Sports', 'Party', 'Networking']);
+
+    // Convert file to base64 for storage
+    const fileToBase64 = (file) => {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+    };
 
     const handleInputChange = (field, value) => {
         setEventData(prev => ({
@@ -42,20 +50,55 @@ const AddEventPage = () => {
         }));
     };
 
-    const handleFileUpload = (e) => {
+    const handleFileUpload = async (e) => {
         const files = Array.from(e.target.files);
+
+        // Convert each file to base64
+        const filesWithData = await Promise.all(
+            files.map(async (file) => {
+                const base64 = await fileToBase64(file);
+                return {
+                    id: Date.now() + Math.random(),
+                    name: file.name,
+                    type: file.type,
+                    size: file.size,
+                    base64, // Base64 string for display
+                };
+            })
+        );
+
         setEventData(prev => ({
             ...prev,
-            files: [...prev.files, ...files]
+            files: [...prev.files, ...filesWithData],
         }));
     };
 
-    const handleDrop = (e) => {
+    const handleDrop = async (e) => {
         e.preventDefault();
         const files = Array.from(e.dataTransfer.files);
+        const filesWithData = await Promise.all(
+            files.map(async (file) => {
+                const base64 = await fileToBase64(file);
+                return {
+                    id: Date.now() + Math.random(),
+                    name: file.name,
+                    type: file.type,
+                    size: file.size,
+                    base64,
+                };
+            })
+        );
+
         setEventData(prev => ({
             ...prev,
-            files: [...prev.files, ...files]
+            files: [...prev.files, ...filesWithData]
+        }));
+    };
+
+    const removeFile = (fileId) => {
+        setEventData(prev => ({
+            ...prev,
+            files: prev.files.filter(file => file.id !== fileId)
         }));
     };
 
@@ -236,22 +279,85 @@ const AddEventPage = () => {
                             </label>
                         </div>
 
-                        {/* File List */}
+                        {/* File Preview Gallery */}
                         {eventData.files.length > 0 && (
-                            <div className="mt-6 space-y-3">
-                                <h3 className="font-medium text-gray-700 mb-2">Uploaded Files:</h3>
-                                {eventData.files.map((file, index) => (
-                                    <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                                        <span className="text-gray-700">{file.name}</span>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleInputChange('files', eventData.files.filter((_, i) => i !== index))}
-                                            className="text-red-500 hover:text-red-700 font-medium"
-                                        >
-                                            Remove
-                                        </button>
-                                    </div>
-                                ))}
+                            <div>
+                                <h3 className="font-medium text-gray-700 mb-4">Uploaded Files ({eventData.files.length})</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {eventData.files.map((file) => (
+                                        <div key={file.id} className="relative group border border-gray-200 rounded-lg overflow-hidden">
+                                            {/* Image Preview */}
+                                            {file.type.startsWith('image/') ? (
+                                                <div className="aspect-square bg-gray-100">
+                                                    <img
+                                                        src={file.base64}
+                                                        alt={file.name}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                </div>
+                                            ) : (
+                                                /* Document Preview */
+                                                <div className="aspect-square bg-gray-100 flex items-center justify-center">
+                                                    <div className="text-center">
+                                                        <FiImage size={32} className="mx-auto text-gray-400 mb-2" />
+                                                        <p className="text-xs text-gray-600 truncate px-2">{file.name}</p>
+                                                        <p className="text-xs text-gray-400">
+                                                            {(file.size / 1024 / 1024).toFixed(2)} MB
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {/* Remove Button */}
+                                            <button
+                                                type="button"
+                                                onClick={() => removeFile(file.id)}
+                                                className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                                            >
+                                                <FiX size={14} />
+                                            </button>
+
+                                            {/* File Info Overlay */}
+                                            <div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-70 text-white p-2">
+                                                <p className="text-xs truncate">{file.name}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* File List for non-image files */}
+                                <div className="mt-4 space-y-2">
+                                    {eventData.files.map((file) => (
+                                        <div key={file.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                            <div className="flex items-center space-x-3">
+                                                {file.type.startsWith('image/') ? (
+                                                    <img
+                                                        src={file.base64}
+                                                        alt={file.name}
+                                                        className="w-10 h-10 object-cover rounded"
+                                                    />
+                                                ) : (
+                                                    <div className="w-10 h-10 bg-blue-100 rounded flex items-center justify-center">
+                                                        <FiImage size={20} className="text-blue-600" />
+                                                    </div>
+                                                )}
+                                                <div>
+                                                    <p className="text-sm font-medium text-gray-700">{file.name}</p>
+                                                    <p className="text-xs text-gray-500">
+                                                        {(file.size / 1024 / 1024).toFixed(2)} MB • {file.type}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => removeFile(file.id)}
+                                                className="text-red-500 hover:text-red-700 font-medium text-sm"
+                                            >
+                                                Remove
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         )}
                     </section>
@@ -404,34 +510,6 @@ const AddEventPage = () => {
                                     `}
                                     placeholder="Enter event location"
                                 />
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* Divider */}
-                    <div className="border-t border-gray-200"></div>
-
-                    {/* Notification Section */}
-                    <section className="bg-white rounded-2xl p-6 shadow-sm">
-                        <h2 className="text-xl font-semibold text-gray-900 mb-6">Notification</h2>
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-gray-50 rounded-xl space-y-4 sm:space-y-0">
-                            <div className="flex items-center space-x-4">
-                                <FiBell size={20} className="text-gray-600" />
-                                <span className="text-gray-700">Notify participants</span>
-                            </div>
-                            <div className="flex items-center space-x-4">
-                                <select
-                                    value={eventData.notifyBefore}
-                                    onChange={(e) => handleInputChange('notifyBefore', e.target.value)}
-                                    className="border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                >
-                                    <option value="30">30 min</option>
-                                    <option value="60">1 hour</option>
-                                    <option value="90">1 hour 30 min</option>
-                                    <option value="120">2 hours</option>
-                                    <option value="1440">1 day</option>
-                                </select>
-                                <span className="text-gray-600">before event starts</span>
                             </div>
                         </div>
                     </section>

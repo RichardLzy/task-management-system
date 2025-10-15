@@ -9,8 +9,11 @@ import MyTaskPage from "@/pages/MyTaskPage";
 import EventsPage from "@/pages/EventsPage";
 import InboxPage from "@/pages/InboxPage";
 import SettingsPage from "@/pages/SettingsPage";
-import NotFoundPage from "@/pages/NotFoundPage/NotFoundPage.jsx";
 import AddEventPage from "@/pages/AddEventPage/AddEventPage.jsx";
+import NotFoundPage from "@/pages/NotFoundPage/NotFoundPage.jsx";
+import ProjectFormPage from "@/pages/ProjectFormPage/ProjectFormPage.jsx";
+import ViewProjectsPage from "@/pages/ViewProjectsPage/ViewProjectsPage.jsx";
+import ViewEventPage from "@/pages/ViewEventPage/ViewEventPage.jsx";
 
 
 // Create and configure application routes
@@ -27,6 +30,14 @@ const appRouter = createBrowserRouter([
         path:'projects',
         element: <ProjectsPage />
       },
+        {
+            path:'projects/form',
+            element: <ProjectFormPage />,
+        },
+        {
+            path:'projects/view/:id',
+            element: <ViewProjectsPage />,
+        },
       {
         path:'mytask',
         element: <MyTaskPage />
@@ -38,6 +49,10 @@ const appRouter = createBrowserRouter([
         {
             path:'events/add',
             element: <AddEventPage />,
+        },
+        {
+            path:'events/view/:id',
+            element: <ViewEventPage />,
         },
       {
         path:'inbox',

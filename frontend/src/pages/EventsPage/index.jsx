@@ -1,5 +1,5 @@
 import EventCard from "@comp/event/EventCard.jsx";
-import SectionHeader from "@comp/event/SectionHeader.jsx";
+import SectionHeader from "@comp/SectionHeader.jsx";
 import {useState} from "react";
 import { FiSearch, FiFilter, FiPlus, FiArchive, FiChevronRight } from 'react-icons/fi';
 import {useNavigate} from "react-router-dom";
