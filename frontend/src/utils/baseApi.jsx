@@ -1,6 +1,4 @@
 import axios from "axios";
-import { getTokenLS, removeTokenLS } from "@/utils";
-import appRouter from "@/router";
 
 // Create custom Axios instance
 const baseAPI = axios.create({

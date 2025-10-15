@@ -1,85 +1,79 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { setTokenLS, getTokenLS, removeTokenLS } from "@/utils";
-import { loginAPI, getProfileAPI } from "@/apis/user";
+import { setUserInfoLS,  getUserInfoLS,  removeUserInfoLS } from "@/utils";
+import { getAccountsAPI } from "@/apis/user";
+import { message } from "antd";
 
-const USER_INFO_KEY = "user_info";
-
-function getUserInfoLS() {
-  const userInfoStr = localStorage.getItem(USER_INFO_KEY);
-  if (!userInfoStr) return {};
-
-  const userInfo = JSON.parse(userInfoStr);
-  return Array.isArray(userInfo) ? userInfo[0] || {} : userInfo;
-}
-
-function setUserInfoLS(userInfo) {
-  const validUserInfo = Array.isArray(userInfo) ? userInfo[0] || {} : userInfo;
-  localStorage.setItem(USER_INFO_KEY, JSON.stringify(validUserInfo));
-}
-
-function removeUserInfoLS() {
-  localStorage.removeItem(USER_INFO_KEY);
-}
-
+// Create a Redux slice for managing user-related state (token and user information)
 const userSlice = createSlice({
-  name: "user-slice",
-  initialState: {
-    token: getTokenLS() || "",
+  name:"user-slice",
+  initialState:{
     userInfo: getUserInfoLS() || {},
   },
-  reducers: {
-    setUserToken(state, action) {
-      state.token = action.payload;
-      setTokenLS(action.payload);
+  reducers:{
+    setUserInfo (state, action){
+      state.userInfo = action.payload
+      setUserInfoLS(action.payload)
     },
-    setUserInfo(state, action) {
-      const validUserInfo = Array.isArray(action.payload) 
-        ? action.payload[0] || {} 
-        : action.payload;
-      state.userInfo = validUserInfo;
-      setUserInfoLS(validUserInfo);
+    clearUserInfo (state){
+      state.userInfo={}
+      removeUserInfoLS()
     },
-    clearUserInfo(state) {
-      state.token = "";
-      state.userInfo = {};
-      removeTokenLS();
-      removeUserInfoLS();
-    },
-  },
-});
+  }
+})
 
-const { setUserToken, setUserInfo, clearUserInfo } = userSlice.actions;
-const userSliceReducer = userSlice.reducer;
+const {setUserInfo, clearUserInfo} = userSlice.actions
+const userSliceReducer = userSlice.reducer
 
+// Async action creator to handle user login
 const fetchLogin = (loginForm) => {
   return async (dispatch) => {
-    const mockRes = {
-      data: {
-        token: "test_fixed_token_123456",
-        user: { id: 1, name: "Test User", email: "123@123.123" },
-      },
-    };
-    dispatch(setUserToken(mockRes.data.token));
-    dispatch(setUserInfo(mockRes.data.user));
-  };
-};
-
-const fetchUserInfo = () => {
-  return async (dispatch) => {
     try {
-      const res = await getProfileAPI();
-      const currentUser = Array.isArray(res.data) 
-        ? res.data.find(user => user.acc_id === 2) || {} 
-        : res.data;
-      
-      dispatch(setUserInfo(currentUser));
-    } catch (error) {
-      console.error("获取用户信息失败：", error);
-      dispatch(clearUserInfo());
-    }
-  };
-};
+      const res = await getAccountsAPI();
+      const accounts = res.data
+      // console.log(accounts)
+      // console.log(loginForm) // {email: '123@123.123', password: '123', remember: true}
+      if (!Array.isArray(accounts)) {
+        throw new Error("Error: accounts should be an array");
+      }    
+      const matchedAccount = accounts.find(
+        (acc) => acc.acc_email === loginForm.email 
+      );
+      // console.log(matchedAccount) // {acc_id: 3, acc_fname: 'test_fname', acc_lname: 'test_lname', acc_email: '123@123.123', acc_password: '123', …}
+      if (!matchedAccount) {
+        message.error("Email not Registered.");
+        return false; 
+      }
+      if (matchedAccount.acc_password !== loginForm.password) {
+        message.error("Incorrect Password");
+        return false;
+      }
+      dispatch(setUserInfo(matchedAccount));
+      if (!loginForm.remember) {
+        // 不记住：页面刷新时清除本地存储（仅在当前会话有效）
+        window.addEventListener("beforeunload", () => {
+          removeUserInfoLS(); // 页面关闭/刷新前清除本地存储
+        });
+      }
 
-export default userSliceReducer;
-export { setUserToken, setUserInfo, clearUserInfo };
-export { fetchLogin, fetchUserInfo };
+      message.success("Login Success!");
+      return true;
+    } 
+    catch (error) {
+      console.error("登录过程出错：", error);
+      message.error(`Login Failed:${error.message || "Network error"}`);
+      return false;
+    }
+  }
+}
+
+// // Async action creator to fetch user profile information
+// const fetchUserInfo = () => {
+//   return async (dispatch) => {
+//     const res = await getProfileAPI()
+//     dispatch(setUserInfo(res.data))
+//   }
+// } 
+
+export default userSliceReducer
+export {clearUserInfo}
+export {fetchLogin}

@@ -13,13 +13,13 @@ import {
 import Logo from "@/components/Logo";
 
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { useEffect } from "react";
-import { clearUserInfo, fetchUserInfo } from "@/store/modules/user";
+// 1. 新增：导入 Redux 的 useDispatch 钩子
+import { useDispatch } from "react-redux";
+import { clearUserInfo } from "@/store/modules/user";
+import { getUserInfoLS } from "@/utils";
 
-const { Header, Sider } = Layout
-const { Search } = Input
-
+const { Header, Sider } = Layout;
+const { Search } = Input;
 const onSearch = (value, _e, info) => console.log(info?.source, value);
 
 const items = [
@@ -29,7 +29,7 @@ const items = [
   { key: '/events', label: 'Events', icon: <CalendarOutlined /> },
   { key: '/inbox', label: 'Inbox', icon: <MailOutlined /> },
   { key: '/settings', label: 'Settings', icon: <SettingOutlined /> },
-]
+];
 
 
 const HomeLayout = () => {
@@ -37,17 +37,8 @@ const HomeLayout = () => {
   const location = useLocation();
   const dispatch = useDispatch();
   
-  useEffect(() => {
-    dispatch(fetchUserInfo());
-  }, [dispatch]);
-
-  const userEmail = useSelector(
-    state => state["user-slice"].userInfo?.acc_email || ""
-  );
-  
-  const onSidebarClick = (route) => {
-    navigate(route.key);
-  };
+  const userInfo = getUserInfoLS() || {};
+  const userEmail = userInfo.acc_email || "";
 
   const onLogout = () => {
     dispatch(clearUserInfo());
@@ -56,6 +47,7 @@ const HomeLayout = () => {
 
   return (
     <Layout>
+      {/* Header */}
       <div className="home-header-container">
         <Header className="flex-row-btw">
           <Logo />
@@ -71,7 +63,7 @@ const HomeLayout = () => {
             {userEmail ? (
               <span className="text-md">{userEmail}</span>
             ) : (
-              <Skeleton.Input style={{ width: 150, height: 20 }} active />
+              <span className="text-md">Not logged in</span>
             )}
             <span className="clickable text-xs">
               <Popconfirm 
@@ -87,18 +79,20 @@ const HomeLayout = () => {
         </Header>
       </div>
       
+      {/* Under header */}
       <Layout>
         <div className="home-header-container">
           <Sider className="scroll-container">
             <Menu
               mode="inline"
               selectedKeys={[location.pathname]}
-              onClick={onSidebarClick}
+              onClick={(route) => navigate(route.key)} // 简化点击逻辑
               items={items}
             />
           </Sider>
         </div>
         
+        {/* Content */}
         <Layout className="scroll-container">
           <div className="p-4 min-h-200"> 
             <Outlet /> 

@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { registerAPI } from '@/apis/user';
-import { format } from 'date-fns';
 import { fetchLogin } from '@/store/modules/user';
 
 
@@ -24,19 +23,14 @@ const SignUpForm = () => {
         role_id: 1,
         dob: "1999-01-01",
       };
-      const result = await registerAPI(submitData);
+      const res = await registerAPI(submitData);
       message.success('Account created successfully!');
       navigate('/signin')
     }
     catch(error){
-      let errorMsg = 'Registration failed';
-      if (error.response?.data?.error) {
-        errorMsg = error.response.data.error;
-      } else if (error.message) {
-        errorMsg = error.message;
-      }
+      const errorMsg = 'Email already registered.';
       message.error(errorMsg);
-      console.error('Registration error:', error);
+      // console.error('Registration error:', error);
     }
     finally {
       setLoading(false);
@@ -85,12 +79,11 @@ const SignInForm = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const onFinish = async (values) => { 
-    // console.log('SignInForm: ', values);
-    await dispatch(fetchLogin(values))
-    setTimeout(() => {
-      navigate('/');
-      message.success('Log in success'); //
-    }, 200);
+    console.log('SignInForm: ', values);
+    const isLoginSuccess = await dispatch(fetchLogin(values));
+    if (isLoginSuccess) {
+      navigate('/'); 
+    }
   };
   return (
   <div>
