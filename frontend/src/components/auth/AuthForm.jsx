@@ -85,10 +85,12 @@ const SignInForm = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const onFinish = async (values) => { 
-    console.log('SignInForm: ', values);
-    // await dispatch(fetchLogin(values))
-    navigate('/')
-    message.success('Log in succuss')
+    // console.log('SignInForm: ', values);
+    await dispatch(fetchLogin(values))
+    setTimeout(() => {
+      navigate('/');
+      message.success('Log in success'); //
+    }, 200);
   };
   return (
   <div>
