@@ -2,10 +2,18 @@
 
 import { baseAPI } from "@/utils"
 
+// Register request
+export function registerAPI(formdata) {
+  return baseAPI({
+    url: '/account',
+    method: 'POST',
+    data: formdata
+  });
+}
 // Login request.
 export function loginAPI(formdata){
   return baseAPI({
-    url:'/authorizations',
+    url:'/accounts',
     method:'POST',
     data: formdata
   })
@@ -13,7 +21,7 @@ export function loginAPI(formdata){
 // Get user information.
 export function getProfileAPI(){
   return baseAPI({
-    url:'/user/profile',
+    url:'/accounts',
     method:'GET',
   })
 }

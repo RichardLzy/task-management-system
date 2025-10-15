@@ -30,7 +30,7 @@ body {
     @apply flex flex-col items-center;
   }
   .scroll-container {
-    @apply overflow-y-auto;
+    @apply overflow-y-auto ;
   }
   /*  */
   .clickable {
@@ -99,4 +99,15 @@ body {
     }
   }
   /*  */
+  .task-box {
+    @apply 
+    rounded p-2 
+    bg-blue-100
+    cursor-pointer hover:shadow-md hover:shadow-blue-400 transition-shadow 
+    overflow-hidden;
+  }
+  .active-box {
+    @apply bg-blue-300
+  }
+
 }
