@@ -6,7 +6,7 @@ import appRouter from "@/router";
 const baseAPI = axios.create({
   // Note: If using Vite proxy, this should be baseURL: "/api"
   // Use full URL when requesting backend directly (ensure backend has CORS configured)
-  baseURL: "/api",
+  baseURL: "https://task-backend-925111840449.australia-southeast2.run.app/api",
   timeout: 5000,
   headers: { 'Content-Type': 'application/json' }
 });
