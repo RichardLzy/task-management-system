@@ -7,15 +7,22 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
+# Dependency directories
+node_modules/
+
+# Frontend build outputs
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+
+# Backend build outputs
+task-backend/dist/
+task-backend/*.local
 
 # Editor directories and files
+.idea/
 .vscode/*
 !.vscode/extensions.json
-.idea
 .DS_Store
 *.suo
 *.ntvs*
@@ -23,5 +30,10 @@ dist-ssr
 *.sln
 *.sw?
 
+<<<<<<< HEAD
 #environment variables
 .env
+=======
+# Miscellaneous
+.DS_Store
+>>>>>>> 58042d2079ff0b01ad8bc5ccc3b8ebc475b8a9b6

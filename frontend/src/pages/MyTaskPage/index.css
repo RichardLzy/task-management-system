@@ -1,0 +1,12 @@
+
+.ant-card .ant-card-head-title {
+    display: flex; /* 将 inline-block 改为 flex，便于使用 flex 居中属性 */
+    justify-content: center; /* 水平居中（主轴居中） */
+    align-items: center; /* 垂直居中（交叉轴居中） */
+}
+.ant-card .ant-card-body {
+    padding: 16px;
+}
+.ant-card .ant-card-head {
+  min-height: 44px;
+}
