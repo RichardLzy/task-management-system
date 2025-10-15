@@ -1,8 +1,20 @@
 import React from 'react'
-import { FiPlus, FiFilter, FiEdit, FiArchive, FiChevronRight, FiUsers } from 'react-icons/fi';
+import {
+    FiPlus,
+    FiFilter,
+    FiEdit,
+    FiArchive,
+    FiChevronRight,
+    FiUsers,
+    FiMoreHorizontal,
+    FiEdit2,
+    FiTrash2,
+} from 'react-icons/fi';
 import test_event from '../../assets/test_event.jpg'
+import {useNavigate} from "react-router-dom";
 
 const EventCard = ({ event, type }) => {
+    const navigate = useNavigate();
     const isMyEvent = type === 'myEvents';
     const isJoined = event.status === 'joined';
 
@@ -15,21 +27,33 @@ const EventCard = ({ event, type }) => {
         5: 'https://images.unsplash.com/photo-1638240072356-6d784e9a981a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80', // Volleyball
     };
 
-    const backgroundImage = backgroundImages[event.id];
-
     return (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-4 hover:shadow-md transition-shadow">
-            <img src={test_event} alt="event" className="shadow-md rounded-md mb-3 w-full h-1/2" />
+            <img src={backgroundImages[type]} alt="" />
             <div className="flex justify-between items-start mb-3">
                 <span className="text-sm font-medium text-gray-500">{event.date}</span>
                 {isMyEvent && (
-                    <button className="text-monash_blue hover:underline transition-colors">
-                        <div className="flex items-center justify-center">
-                            <FiEdit size={16}/>
-                            <p>Edit</p>
+                    <div className="relative group">
+                        <button className="text-gray-400 hover:text-gray-600 p-1">
+                            <FiMoreHorizontal size={16} />
+                        </button>
+                        <div className="absolute right-0 top-6 bg-white rounded-lg shadow-lg border border-gray-200 p-2 min-w-[120px] hidden group-hover:block z-10">
+                            <button
+                                onClick={() => console.log("Edit Project")}
+                                className="flex items-center space-x-2 w-full p-2 text-sm text-gray-700 hover:bg-gray-50 rounded"
+                            >
+                                <FiEdit2 size={14} />
+                                <span>Edit</span>
+                            </button>
+                            <button
+                                onClick={() => console.log("Delete Project")}
+                                className="flex items-center space-x-2 w-full p-2 text-sm text-red-600 hover:bg-red-50 rounded"
+                            >
+                                <FiTrash2 size={14} />
+                                <span>Archive</span>
+                            </button>
                         </div>
-
-                    </button>
+                    </div>
                 )}
             </div>
 
@@ -44,8 +68,12 @@ const EventCard = ({ event, type }) => {
                             <FiUsers className="mr-2" size={18} />
                             <span className="font-medium">{event.joined} Joined</span>
                         </div>
-                        <button className="text-red-600 hover:underline text-sm font-medium transition-colors">
-                            Archive
+                        <button
+                            onClick={() => {navigate(`/events/view/${event.id}`)}}
+                            className="text-monash_blue hover:underline text-sm flex items-center transition-colors"
+                        >
+                            View Details
+                            <FiChevronRight size={16} className="ml-1" />
                         </button>
                     </>
                 ) : (
@@ -57,7 +85,10 @@ const EventCard = ({ event, type }) => {
                         }`}>
                             {isJoined ? 'Joined' : 'Join'}
                         </button>
-                        <button className="text-monash_blue hover:underline text-sm flex items-center transition-colors">
+                        <button
+                            onClick={() => {navigate(`/events/view/${event.id}`)}}
+                            className="text-monash_blue hover:underline text-sm flex items-center transition-colors"
+                        >
                             View Details
                             <FiChevronRight size={16} className="ml-1" />
                         </button>

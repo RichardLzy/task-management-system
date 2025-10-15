@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {useState} from 'react';
 import { FiPlus, FiMoreHorizontal, FiEdit2, FiTrash2, FiX, FiClock, FiSave, FiCalendar } from 'react-icons/fi';
 
 const DashboardPage = () => {
@@ -85,13 +85,6 @@ const DashboardPage = () => {
     const [activeColumn, setActiveColumn] = useState(null);
     const [draggedTask, setDraggedTask] = useState(null);
     const [editingTask, setEditingTask] = useState(null);
-    const [editFormData, setEditFormData] = useState({
-        title: '',
-        description: '',
-        assignees: [],
-        priority: 'medium'
-    });
-    const [deadlineDisplay, setDeadlineDisplay] = useState("");
 
     // Time ago calculation function
     const getTimeAgo = (dateString) => {
@@ -184,16 +177,6 @@ const DashboardPage = () => {
         }));
     };
 
-    // Toggle assignee selection for edit form
-    const toggleEditAssignee = (assignee) => {
-        setEditFormData(prev => ({
-            ...prev,
-            assignees: prev.assignees.includes(assignee)
-                ? prev.assignees.filter(a => a !== assignee)
-                : [...prev.assignees, assignee]
-        }));
-    };
-
     // Add new task to a column
     const addTask = (columnId) => {
         if (!newTask.title.trim()) return;
@@ -271,7 +254,6 @@ const DashboardPage = () => {
 
         setColumns(prev => {
             const fromColumn = prev.find(col => col.id === fromColumnId);
-            const toColumn = prev.find(col => col.id === toColumnId);
             const task = fromColumn.tasks.find(t => t.id === taskId);
 
             if (!task) return prev;
@@ -303,7 +285,7 @@ const DashboardPage = () => {
         e.dataTransfer.effectAllowed = 'move';
     };
 
-    const handleDragOver = (e, columnId) => {
+    const handleDragOver = (e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'move';
     };
@@ -347,7 +329,7 @@ const DashboardPage = () => {
         return colors[index];
     };
 
-    const EditTaskForm = ({ task, columnId, onSave, onCancel }) => {
+    const EditTaskForm = ({ task, onSave, onCancel }) => {
         const [formData, setFormData] = useState({
             title: task.title,
             description: task.description,
@@ -660,7 +642,6 @@ const DashboardPage = () => {
                                             {editingTask && editingTask.id === task.id && editingTask.columnId === column.id ? (
                                                 <EditTaskForm
                                                     task={task}
-                                                    columnId={column.id}
                                                     onSave={saveEdit}
                                                     onCancel={cancelEdit}
                                                 />
