@@ -5,7 +5,7 @@ import { baseAPI } from "@/utils"
 // Register request
 export function registerAPI(formdata) {
   return baseAPI({
-    url: '/account',
+    url: '/accounts',
     method: 'POST',
     data: formdata
   });
