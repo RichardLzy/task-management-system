@@ -1,39 +1,51 @@
 import {useNavigate} from "react-router-dom";
 import {useState} from "react";
 import {FiFilter, FiPlus, FiSearch} from "react-icons/fi";
-import ProjectCard from "@comp/project/ProjectCard.jsx";
+import ProjectCard from "@/components/project/ProjectCard.jsx";
 import SectionHeader from "@comp/SectionHeader.jsx";
 
 const ProjectsPage = () => {
     const [searchTerm, setSearchTerm] = useState("");
 
     const navigate = useNavigate();
-    const [projects, setProjects] = useState([
-        {
-            id: 1,
-            proj_name: 'Website Redesign',
-            proj_desc: 'Update UI/UX for main page',
-            proj_deadline: '2025/10/30',
-            proj_status: 'I',
-            club: 'Computer Science Club'
-        },
-        {
-            id: 2,
-            proj_name: 'API Setup',
-            proj_desc: 'Setup all API endpoints',
-            proj_deadline: '2025/10/17',
-            proj_status: 'I',
-            club: 'Computer Science Club'
-        },
-        {
-            id: 3,
-            proj_name: 'Task Management System',
-            proj_desc: 'System designed for university students',
-            proj_deadline: '2025/10/17',
-            proj_status: 'I',
-            club: 'Computer Science Club'
-        }
-    ]);
+    const projectsData = {
+        myProjects: [
+            {
+                id: 1,
+                proj_name: 'Website Redesign',
+                proj_desc: 'Update UI/UX for main page',
+                proj_deadline: '2025/10/30',
+                proj_status: 'I',
+                club: 'Computer Science Club'
+            },
+            {
+                id: 2,
+                proj_name: 'API Setup',
+                proj_desc: 'Setup all API endpoints',
+                proj_deadline: '2025/10/17',
+                proj_status: 'I',
+                club: 'Computer Science Club'
+            },
+            {
+                id: 3,
+                proj_name: 'Task Management System',
+                proj_desc: 'System designed for university students',
+                proj_deadline: '2025/10/17',
+                proj_status: 'I',
+                club: 'Computer Science Club'
+            }
+        ],
+        clubProjects: [
+            {
+                id: 1,
+                proj_name: 'Integrate front and back ends',
+                proj_desc: 'Meet up or call to connect the frontend with backend',
+                proj_deadline: '2025/11/15',
+                proj_status: 'I',
+                club: 'IT Club'
+            }
+        ]
+    };
 
     const handleStatusChange = (id) => {
         setProjects(projects.map(project =>
@@ -74,15 +86,31 @@ const ProjectsPage = () => {
                     </div>
                 </div>
 
-                {/* My Events Section */}
+                {/*Projects-the-user-is-part-of Section */}
                 <section className="overflow-x-auto mb-8">
-                    <SectionHeader title="Projects >" />
+                    <SectionHeader title="My Projects >" />
                     <div className="relative">
                         <div className="flex space-x-6 pb-6">
                             <div className="flex justify-start items-center space-x-4">
-                                {projects.map(project => (
+                                {projectsData.myProjects.map(project => (
                                     <div key={project.id} className={"flex-shrink-0 w-110"}>
-                                        <ProjectCard project={project} onStatusChange={handleStatusChange} />
+                                        <ProjectCard project={project} onStatusChange={handleStatusChange} type="myProjects" />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/*Projects-the-user-made Section */}
+                <section className="overflow-x-auto mb-8">
+                    <SectionHeader title="Club Projects >" />
+                    <div className="relative">
+                        <div className="flex space-x-6 pb-6">
+                            <div className="flex justify-start items-center space-x-4">
+                                {projectsData.clubProjects.map(project => (
+                                    <div key={project.id} className={"flex-shrink-0 w-110"}>
+                                        <ProjectCard project={project} onStatusChange={handleStatusChange} type="clubProjects" />
                                     </div>
                                 ))}
                             </div>
