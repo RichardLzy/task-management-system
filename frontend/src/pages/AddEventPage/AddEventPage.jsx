@@ -1,37 +1,47 @@
 import React, {useState} from 'react'
 import { FiArrowLeft, FiX, FiPlus, FiClock, FiCalendar, FiMapPin, FiBell, FiUpload } from 'react-icons/fi'
 import { Link, useNavigate } from "react-router-dom";
-import {array, date, number, object, string} from 'yup';
+import {array, date, object, string} from 'yup';
+import {message} from "antd";
+import {addEventAPI} from "@/apis/event.jsx";
+import {getUserInfoLS} from "@/utils/index.jsx";
+const API_BASE_URL = 'https://task-backend-925111840449.australia-southeast2.run.app/api';
+const userInfo = getUserInfoLS() || {};
 
 const AddEventPage = () => {
     const navigate = useNavigate();
+
     const [eventData, setEventData] = useState({
-        name: '',
-        description: '',
+        event_name: '',
+        event_desc: '',
         category: '',
-        files: [],
-        startTime: null,
-        startDate: null,
-        endTime: null,
-        endDate: null,
+        event_files: [],
+        event_start_time: null,
+        event_start: null,
+        event_end_time: null,
+        event_end: null,
         location: '',
+        club_id: userInfo.club_id,
+        host_id: userInfo.acc_id,
+        participants: []
     });
 
     const [errors, setErrors] = useState({});
 
     const validationSchema = object({
-        name: string().required("Event name is required"),
-        description: string().required("Event description is required"),
+        event_name: string().required("Event name is required"),
+        event_desc: string().required("Event description is required"),
         category: string().notRequired(),
-        files: array().notRequired(),
-        startTime: string().required("Event start time is required"),
-        startDate: date().required("Event start date is required"),
-        endTime: string().required("Event end time is required"),
-        endDate: date().required("Event end date is required"),
+        event_files: array().notRequired(),
+        event_start_time: string().required("Event start time is required"),
+        event_start: date().required("Event start date is required"),
+        event_end_time: string().required("Event end time is required"),
+        event_end: date().required("Event end date is required"),
         location: string().required("Event location is required"),
     })
 
     const [categories, setCategories] = useState(['Sports', 'Party', 'Networking']);
+    const [customCategory, setCustomCategory] = useState('');
 
     // Convert file to base64 for storage
     const fileToBase64 = (file) => {
@@ -69,7 +79,7 @@ const AddEventPage = () => {
 
         setEventData(prev => ({
             ...prev,
-            files: [...prev.files, ...filesWithData],
+            event_files: [...prev.event_files, ...filesWithData],
         }));
     };
 
@@ -91,14 +101,14 @@ const AddEventPage = () => {
 
         setEventData(prev => ({
             ...prev,
-            files: [...prev.files, ...filesWithData]
+            event_files: [...prev.event_files, ...filesWithData]
         }));
     };
 
     const removeFile = (fileId) => {
         setEventData(prev => ({
             ...prev,
-            files: prev.files.filter(file => file.id !== fileId)
+            event_files: prev.event_files.filter(file => file.id !== fileId)
         }));
     };
 
@@ -111,7 +121,9 @@ const AddEventPage = () => {
         // Handle event creation logic here
         try {
             await validationSchema.validate(eventData, { abortEarly: false });
-            console.log('Event created:', eventData);
+            const res = await addEventAPI(eventData);
+            message.success('Event created:', eventData);
+            // console.log('Event created:', eventData)
             navigate('/events'); // Redirect back to events page
         } catch (error) {
             const newError = {}
@@ -123,13 +135,8 @@ const AddEventPage = () => {
     };
 
     const addCustomCategory = () => {
-        if (eventData.customCategory.trim()) {
-            // setEventData(prev => ({
-            //     ...prev,
-            //     category: prev.customCategory,
-            //     customCategory: ''
-            // }));
-            setCategories([...categories, eventData.customCategory]);
+        if (customCategory.trim()) {
+            setCategories([...categories, customCategory]);
         }
     };
 
@@ -162,21 +169,21 @@ const AddEventPage = () => {
                         {/* Event Name */}
                         <div className="mb-6">
                             <label className={`block text-sm font-medium mb-3
-                            ${errors.name 
+                            ${errors.event_name 
                                 ? 'text-red-700'
                                 : 'text-gray-700'
                             }`}>
-                                {errors.name
-                                    ? errors.name
+                                {errors.event_name
+                                    ? errors.event_name
                                     : "Event Name*"
                                 }
                             </label>
                             <input
                                 type="text"
-                                value={eventData.name}
-                                onChange={(e) => handleInputChange('name', e.target.value)}
+                                value={eventData.event_name}
+                                onChange={(e) => handleInputChange('event_name', e.target.value)}
                                 className={`w-full p-4 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg
-                                ${errors.name
+                                ${errors.event_name
                                     ? 'border-red-300'
                                     : 'border-gray-300'
                                 }
@@ -188,21 +195,21 @@ const AddEventPage = () => {
                         {/* Event Description */}
                         <div>
                             <label className={`block text-sm font-medium mb-3
-                            ${errors.description
+                            ${errors.event_desc
                                 ? 'text-red-700'
                                 : 'text-gray-700'
                             }`}>
-                                {errors.description
-                                    ? errors.description
+                                {errors.event_desc
+                                    ? errors.event_desc
                                     : "Event Description*"
                                 }
                             </label>
                             <textarea
-                                value={eventData.description}
-                                onChange={(e) => handleInputChange('description', e.target.value)}
+                                value={eventData.event_desc}
+                                onChange={(e) => handleInputChange('event_desc', e.target.value)}
                                 rows={4}
                                 className={`w-full p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none
-                                ${errors.description
+                                ${errors.event_desc
                                     ? 'border-red-300'
                                     : 'border-gray-300'
                                 }
@@ -236,8 +243,8 @@ const AddEventPage = () => {
                         <div className="flex gap-3">
                             <input
                                 type="text"
-                                value={eventData.customCategory}
-                                onChange={(e) => handleInputChange('customCategory', e.target.value)}
+                                value={customCategory}
+                                onChange={(e) => setCustomCategory(e.target.value)}
                                 placeholder="Create New"
                                 className="flex-1 p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             />
@@ -280,11 +287,11 @@ const AddEventPage = () => {
                         </div>
 
                         {/* File Preview Gallery */}
-                        {eventData.files.length > 0 && (
+                        {eventData.event_files.length > 0 && (
                             <div>
-                                <h3 className="font-medium text-gray-700 mb-4">Uploaded Files ({eventData.files.length})</h3>
+                                <h3 className="font-medium text-gray-700 mb-4">Uploaded Files ({eventData.event_files.length})</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                    {eventData.files.map((file) => (
+                                    {eventData.event_files.map((file) => (
                                         <div key={file.id} className="relative group border border-gray-200 rounded-lg overflow-hidden">
                                             {/* Image Preview */}
                                             {file.type.startsWith('image/') ? (
@@ -327,7 +334,7 @@ const AddEventPage = () => {
 
                                 {/* File List for non-image files */}
                                 <div className="mt-4 space-y-2">
-                                    {eventData.files.map((file) => (
+                                    {eventData.event_files.map((file) => (
                                         <div key={file.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                                             <div className="flex items-center space-x-3">
                                                 {file.type.startsWith('image/') ? (
@@ -374,12 +381,12 @@ const AddEventPage = () => {
                             <div className="space-y-4">
                                 <div>
                                     <label className={`block text-sm font-medium mb-2
-                                        ${errors.startTime
+                                        ${errors.event_start_time
                                             ? 'text-red-700'
                                             : 'text-gray-700'
                                     }`}>
-                                        {errors.startTime
-                                            ? errors.startTime
+                                        {errors.event_start_time
+                                            ? errors.event_start_time
                                             : "Event Start Time*"
                                         }
                                     </label>
@@ -387,10 +394,10 @@ const AddEventPage = () => {
                                         <FiClock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                                         <input
                                             type="time"
-                                            value={eventData.startTime}
-                                            onChange={(e) => handleInputChange('startTime', e.target.value)}
+                                            value={eventData.event_start_time}
+                                            onChange={(e) => handleInputChange('event_start_time', e.target.value)}
                                             className={`w-full pl-12 pr-4 py-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                                                ${errors.startTime
+                                                ${errors.event_start_time
                                                     ? 'border-red-300'
                                                     : 'border-gray-300'
                                                 }
@@ -401,12 +408,12 @@ const AddEventPage = () => {
 
                                 <div>
                                     <label className={`block text-sm font-medium mb-2
-                                        ${errors.endTime
+                                        ${errors.event_end_time
                                         ? 'text-red-700'
                                         : 'text-gray-700'
                                     }`}>
-                                        {errors.endTime
-                                            ? errors.endTime
+                                        {errors.event_end_time
+                                            ? errors.event_end_time
                                             : "Event End Time*"
                                         }
                                     </label>
@@ -414,10 +421,10 @@ const AddEventPage = () => {
                                         <FiClock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                                         <input
                                             type="time"
-                                            value={eventData.endTime}
-                                            onChange={(e) => handleInputChange('endTime', e.target.value)}
+                                            value={eventData.event_end_time}
+                                            onChange={(e) => handleInputChange('event_end_time', e.target.value)}
                                             className={`w-full pl-12 pr-4 py-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                                                ${errors.endTime
+                                                ${errors.event_end_time
                                                 ? 'border-red-300'
                                                 : 'border-gray-300'
                                             }
@@ -430,12 +437,12 @@ const AddEventPage = () => {
                             <div className="space-y-4">
                                 <div>
                                     <label className={`block text-sm font-medium mb-2
-                                        ${errors.startDate
+                                        ${errors.event_start
                                         ? 'text-red-700'
                                         : 'text-gray-700'
                                     }`}>
-                                        {errors.startDate
-                                            ? errors.startDate
+                                        {errors.event_start
+                                            ? errors.event_start
                                             : "Event Start Date*"
                                         }
                                     </label>
@@ -443,10 +450,10 @@ const AddEventPage = () => {
                                         <FiCalendar className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                                         <input
                                             type="date"
-                                            value={eventData.startDate}
-                                            onChange={(e) => handleInputChange('startDate', e.target.value)}
+                                            value={eventData.event_start}
+                                            onChange={(e) => handleInputChange('event_start', e.target.value)}
                                             className={`w-full pl-12 pr-4 py-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                                                ${errors.startDate
+                                                ${errors.event_start
                                                 ? 'border-red-300'
                                                 : 'border-gray-300'
                                             }
@@ -457,12 +464,12 @@ const AddEventPage = () => {
 
                                 <div>
                                     <label className={`block text-sm font-medium mb-2
-                                        ${errors.endDate
+                                        ${errors.event_end
                                         ? 'text-red-700'
                                         : 'text-gray-700'
                                     }`}>
-                                        {errors.endDate
-                                            ? errors.endDate
+                                        {errors.event_end
+                                            ? errors.event_end
                                             : "Event End Date*"
                                         }
                                     </label>
@@ -470,10 +477,10 @@ const AddEventPage = () => {
                                         <FiCalendar className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                                         <input
                                             type="date"
-                                            value={eventData.endDate}
-                                            onChange={(e) => handleInputChange('endDate', e.target.value)}
+                                            value={eventData.event_end}
+                                            onChange={(e) => handleInputChange('event_end', e.target.value)}
                                             className={`w-full pl-12 pr-4 py-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                                                ${errors.endDate
+                                                ${errors.event_end
                                                 ? 'border-red-300'
                                                 : 'border-gray-300'
                                                 }

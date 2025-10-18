@@ -6,7 +6,6 @@ import {FiArrowLeft, FiCalendar, FiClock, FiMapPin, FiPlus, FiUpload, FiX} from 
 const ProjectFormPage = () => {
     const navigate = useNavigate();
     const [projectData, setProjectData] = useState({
-        id: '',
         proj_name: '',
         proj_desc: '',
         proj_deadline: null,
@@ -21,7 +20,6 @@ const ProjectFormPage = () => {
         proj_desc: string().required("Project description is required"),
         proj_deadline: date().required("Project deadline is required"),
     })
-
 
     const handleInputChange = (field, value) => {
         setProjectData(prev => ({

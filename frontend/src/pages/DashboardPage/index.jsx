@@ -255,7 +255,6 @@ const DashboardPage = () => {
         setColumns(prev => {
             const fromColumn = prev.find(col => col.id === fromColumnId);
             const task = fromColumn.tasks.find(t => t.id === taskId);
-
             if (!task) return prev;
 
             return prev.map(column => {

@@ -1,8 +1,12 @@
 import EventCard from "@comp/event/EventCard.jsx";
 import SectionHeader from "@comp/SectionHeader.jsx";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import { FiSearch, FiFilter, FiPlus, FiArchive, FiChevronRight } from 'react-icons/fi';
 import {useNavigate} from "react-router-dom";
+import {getUserInfoLS} from "@/utils/index.jsx";
+import {getEventAPI} from "@/apis/event.jsx";
+const API_BASE_URL = 'https://task-backend-925111840449.australia-southeast2.run.app/api';
+const userInfo = getUserInfoLS() || {};
 
 const EventsPage = () => {
     const [searchTerm, setSearchTerm] = useState("");
@@ -13,58 +17,25 @@ const EventsPage = () => {
     };
 
     // Sample data - replace with your actual data source
-    const eventsData = {
-        myEvents: [
-            {
-                id: 1,
-                date: '30 May',
-                title: 'Afternoon Open Barbecue',
-                club: 'Computer Science Club',
-                joined: 23,
-                status: 'joined',
-                archived: false
-            },
-            {
-                id: 2,
-                date: '02 Jan',
-                title: 'Weekend Basketball Hangout',
-                club: 'Computer Science Club',
-                joined: 31,
-                status: 'joined',
-                archived: false
-            }
-        ],
-        otherEvents: [
-            {
-                id: 3,
-                date: '01 Jan',
-                title: 'Late Night Party (No Alcohol)',
-                club: 'Biomedical Club',
-                status: 'available'
-            },
-            {
-                id: 4,
-                date: '17 Jan',
-                title: 'Business Networking',
-                club: 'Business Club',
-                status: 'available'
-            },
-            {
-                id: 5,
-                date: '24 Jan',
-                title: 'Volleyball Fun Time',
-                club: 'Volleyball Club',
-                status: 'joined'
-            },
-            {
-                id: 6,
-                date: '20 Jan',
-                title: 'Manga Fun Time',
-                club: 'Manga Club',
-                status: 'joined'
-            }
-        ]
+    const [eventsData, setEventsData] = useState([]);
+    const fetchEvents = async () => {
+        try {
+            const response = await getEventAPI();
+            setEventsData(response.data || []);
+        } catch (e) {
+            console.error(`Error fetching events: ${e}`);
+        }
+    }
+
+    // Refresh events data
+    const refreshEvents = () => {
+        fetchEvents();
     };
+
+    useEffect(() => {
+        refreshEvents();
+    }, []);
+
   return (
       <div className="min-h-screen md:p-6">
           <div className="max-w-4xl mx-auto">
@@ -99,11 +70,15 @@ const EventsPage = () => {
                   <div className="relative">
                       <div className="flex space-x-6 overflow-x-auto pb-6 scrollbar-hide">
                           <div className="flex justify-start items-center space-x-4">
-                              {eventsData.myEvents.map(event => (
-                                  <div key={event.id} className={"flex-shrink-0 w-110"}>
-                                      <EventCard event={event} type="myEvents" />
-                                  </div>
-                              ))}
+                              {eventsData.filter(e => e.host_id === userInfo.acc_id).length > 0 ? (
+                                  eventsData.filter(e => e.host_id === userInfo.acc_id).map(event => (
+                                      <div key={event.id} className="flex-shrink-0 w-110">
+                                          <EventCard event={event} type="myEvents" onDelete={refreshEvents}/>
+                                      </div>
+                                  ))
+                              ) : (
+                                  <div key="no-events">You have no events</div>
+                              )}
                           </div>
                       </div>
                   </div>
@@ -115,7 +90,7 @@ const EventsPage = () => {
                   <div className="relative">
                       <div className="flex space-x-6 overflow-x-auto pb-6 scrollbar-hide">
                           <div className="flex justify-start items-center space-x-4">
-                              {eventsData.otherEvents.map(event => (
+                              {eventsData.filter(e => e.host_id !== userInfo.acc_id).map(event => (
                                   <div key={event.id} className={"flex-shrink-0 w-110"}>
                                       <EventCard event={event} type="otherEvents" />
                                   </div>
