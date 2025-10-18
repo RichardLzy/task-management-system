@@ -30,5 +30,10 @@ task-backend/*.local
 *.sln
 *.sw?
 
+<<<<<<< HEAD
+#environment variables
+.env
+=======
 # Miscellaneous
 .DS_Store
+>>>>>>> 58042d2079ff0b01ad8bc5ccc3b8ebc475b8a9b6

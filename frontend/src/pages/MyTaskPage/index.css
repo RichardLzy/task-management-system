@@ -1,12 +1,62 @@
+.mytask-page {
+  /* If you want fixed-height panes, adjust this; otherwise remove it */
+  --pane-height: calc(100vh - 180px);
+}
 
-.ant-card .ant-card-head-title {
-    display: flex; /* 将 inline-block 改为 flex，便于使用 flex 居中属性 */
-    justify-content: center; /* 水平居中（主轴居中） */
-    align-items: center; /* 垂直居中（交叉轴居中） */
+/* Keep default Ant layout and just ensure good text behaviour */
+.mytask-page .ant-card-head-title {
+  display: block;              /* revert to default block */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;     /* long titles don't overflow */
 }
-.ant-card .ant-card-body {
-    padding: 16px;
+
+.mytask-page .ant-card-body {
+  padding: 16px;
 }
-.ant-card .ant-card-head {
+
+.mytask-page .ant-card-head {
   min-height: 44px;
+}
+
+/* Optional: use if you want fixed-height scrollable bodies */
+.mytask-page .pane {
+  height: var(--pane-height);
+  overflow: hidden;
+}
+.mytask-page .pane-scroll {
+  height: calc(var(--pane-height) - 56px); /* minus typical card header height */
+  overflow-y: auto;
+}
+
+/* Better readability for multi-line comments */
+.mytask-page .comment {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Thin scrollbar (WebKit + Firefox) */
+.mytask-page .thin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.mytask-page .thin-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1; /* slate-300 */
+  border-radius: 9999px;
+}
+.mytask-page .thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+/* Reuse your file; just add these two utilities */
+.input {
+  @apply w-full rounded border border-gray-300 bg-white px-3 py-2 text-[14px] outline-none;
+}
+.thin-scrollbar::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,.2);
+  border-radius: 6px;
 }

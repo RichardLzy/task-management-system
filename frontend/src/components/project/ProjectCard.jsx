@@ -1,10 +1,10 @@
 import React from 'react'
-import {FiChevronRight, FiEdit, FiEdit2, FiMoreHorizontal, FiTrash2, FiUsers} from "react-icons/fi";
+import {FiChevronRight, FiEdit, FiEdit2, FiMoreHorizontal, FiLogOut, FiUsers, FiTrash2} from "react-icons/fi";
 import {useNavigate} from "react-router-dom";
 
-const ProjectCard = ({ project, onStatusChange }) => {
+const ProjectCard = ({ project, onStatusChange, type }) => {
     const navigate = useNavigate();
-
+    const isMyProject = type === 'myProjects';
     // Format date for display
     const formatDate = (dateString) => {
         return new Date(dateString).toLocaleDateString('en-US', {
@@ -59,27 +59,45 @@ const ProjectCard = ({ project, onStatusChange }) => {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-4 hover:shadow-md transition-shadow">
             <div className="flex justify-between items-start mb-3">
                 <span className={`text-sm font-medium ${deadlineDisplay.className}`}>{deadlineDisplay.text}</span>
-                <div className="relative group">
-                    <button className="text-gray-400 hover:text-gray-600 p-1">
-                        <FiMoreHorizontal size={16} />
-                    </button>
-                    <div className="absolute right-0 top-6 bg-white rounded-lg shadow-lg border border-gray-200 p-2 min-w-[120px] hidden group-hover:block z-10">
-                        <button
-                            onClick={() => console.log("Edit Project")}
-                            className="flex items-center space-x-2 w-full p-2 text-sm text-gray-700 hover:bg-gray-50 rounded"
-                        >
-                            <FiEdit2 size={14} />
-                            <span>Edit</span>
+                {isMyProject && (
+                    <div className="relative group">
+                        <button className="text-gray-400 hover:text-gray-600 p-1">
+                            <FiMoreHorizontal size={16} />
                         </button>
-                        <button
-                            onClick={() => console.log("Delete Project")}
-                            className="flex items-center space-x-2 w-full p-2 text-sm text-red-600 hover:bg-red-50 rounded"
-                        >
-                            <FiTrash2 size={14} />
-                            <span>Delete</span>
-                        </button>
+                        <div className="absolute right-0 top-6 bg-white rounded-lg shadow-lg border border-gray-200 p-2 min-w-[120px] hidden group-hover:block z-10">
+                            <button
+                                onClick={() => console.log("Leave Project")}
+                                className="flex items-center space-x-2 w-full p-2 text-sm text-red-600 hover:bg-red-50 rounded"
+                            >
+                                <FiLogOut size={14} />
+                                <span>Leave</span>
+                            </button>
+                        </div>
                     </div>
-                </div>
+                )}
+                {!isMyProject && (
+                    <div className="relative group">
+                        <button className="text-gray-400 hover:text-gray-600 p-1">
+                            <FiMoreHorizontal size={16} />
+                        </button>
+                        <div className="absolute right-0 top-6 bg-white rounded-lg shadow-lg border border-gray-200 p-2 min-w-[120px] hidden group-hover:block z-10">
+                            <button
+                                onClick={() => navigate(`/projects/edit/${project.id}`)}
+                                className="flex items-center space-x-2 w-full p-2 text-sm text-gray-700 hover:bg-gray-50 rounded"
+                            >
+                                <FiEdit2 size={14} />
+                                <span>Edit</span>
+                            </button>
+                            <button
+                                onClick={() => console.log("Delete Project")}
+                                className="flex items-center space-x-2 w-full p-2 text-sm text-red-600 hover:bg-red-50 rounded"
+                            >
+                                <FiTrash2 size={14} />
+                                <span>Archive</span>
+                            </button>
+                        </div>
+                    </div>
+                )}
             </div>
 
 

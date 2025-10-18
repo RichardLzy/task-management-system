@@ -14,6 +14,7 @@ import NotFoundPage from "@/pages/NotFoundPage/NotFoundPage.jsx";
 import ProjectFormPage from "@/pages/ProjectFormPage/ProjectFormPage.jsx";
 import ViewProjectsPage from "@/pages/ViewProjectsPage/ViewProjectsPage.jsx";
 import ViewEventPage from "@/pages/ViewEventPage/ViewEventPage.jsx";
+import EditProjectPage from "@/pages/EditProjectPage/EditProjectPage.jsx"; 
 
 
 // Create and configure application routes
@@ -37,6 +38,10 @@ const appRouter = createBrowserRouter([
         {
             path:'projects/view/:id',
             element: <ViewProjectsPage />,
+        },
+        {
+            path:'projects/edit/:id',
+            element: <EditProjectPage />,
         },
       {
         path:'mytask',

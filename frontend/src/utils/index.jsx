@@ -1,10 +1,8 @@
-//
-// import {request} from "@/utils" in other places.
 
 import { baseAPI } from "./baseApi";
-import { getTokenLS, setTokenLS, removeTokenLS } from "./token";
+import { setUserInfoLS,  getUserInfoLS,  removeUserInfoLS } from "./user";
 
 export {
   baseAPI,
-  getTokenLS, setTokenLS, removeTokenLS,
+  setUserInfoLS,  getUserInfoLS,  removeUserInfoLS,
 }
