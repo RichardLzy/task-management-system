@@ -18,18 +18,9 @@ const EventCard = ({ event, type }) => {
     const isMyEvent = type === 'myEvents';
     const isJoined = event.status === 'joined';
 
-    // Sample background images - replace with your actual image URLs
-    const backgroundImages = {
-        1: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80', // Barbecue
-        2: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80', // Basketball
-        3: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80', // Party
-        4: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80', // Networking
-        5: 'https://images.unsplash.com/photo-1638240072356-6d784e9a981a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80', // Volleyball
-    };
-
     return (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-4 hover:shadow-md transition-shadow">
-            <img src={backgroundImages[type]} alt="" />
+            <img src={test_event} alt="" />
             <div className="flex justify-between items-start mb-3">
                 <span className="text-sm font-medium text-gray-500">{event.date}</span>
                 {isMyEvent && (
