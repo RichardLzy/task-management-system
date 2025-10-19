@@ -1,30 +1,60 @@
-import React from 'react'
+import React, {useEffect, useState} from 'react'
 import {FiArrowLeft, FiArrowRight} from "react-icons/fi";
-import {useNavigate} from "react-router-dom";
-import test_event from '../../assets/test_event.jpg'
+import {useNavigate, useParams} from "react-router-dom";
+import {getEventAPI, joinEventAPI} from "@/apis/event.jsx";
+import {getClub} from "@/apis/club.jsx";
+import {getUserInfoLS} from "@/utils/index.jsx";
 
 const ViewEventPage = () => {
+    const { id } = useParams();
+    const userInfo = getUserInfoLS() || {};
     const navigate = useNavigate();
     const [event, setEvent] = React.useState({
-        name: "Late Night Party (No Alcohol)",
-        description: "Join us for a Late Night Bio Bash — a fun, alcohol-free party hosted by the Biomedical Club! 🟡 Unwind after a long week with good music, games, and great company. Whether you're here to dance, meet new people, or just chill out with friends, this is the perfect space to connect and celebrate our shared passion for science and community. Snacks, mocktails, and late-night vibes provided — no lab coats required!\n",
-        category: "Sports",
-        files: [
-            {
-                id: 1760430432294.1868,
-                name: "Screenshot 2024-11-16 232626.png",
-                type: "image/png",
-                size: 1282956,
-                base64: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABRQ"
-            }
-        ],
-        startTime: "19:25",
-        startDate: "2025-10-14",
-        endTime: "20:25",
-        endDate: "2025-10-14",
-        location: "Clayton",
-        club: "Biomedical Club"
+        event_id: '',
+        event_name: '',
+        event_desc: '',
+        category: '',
+        location: '',
+        event_start: '',
+        event_start_time: '',
+        event_end: '',
+        event_end_time: '',
+        club_id: '',
+        host_id: '',
+        participants: [],
+        event_files: []
     });
+
+    const fetchEvent = async () => {
+        try {
+            const response = await getEventAPI(id);
+            setEvent(response.data || {});
+        } catch (e) {
+            console.error(`Error fetching event: ${e}`);
+        }
+    }
+
+    const [clubName, setClubName] = useState('');
+    const fetchClub = async () => {
+        try {
+            const response = await getClub(event.club_id);
+            setClubName(response.data.club_name || '');
+        } catch (e) {
+            console.error(`Error fetching club: ${e}`);
+        }
+    }
+
+    // Refresh events data
+    const refreshEvent = () => {
+        fetchEvent();
+    };
+
+    useEffect(() => {
+        refreshEvent();
+        fetchClub();
+    });
+
+
     // Format date to display like "01 Jun"
     const formatDate = (dateString) => {
         const date = new Date(dateString);
@@ -43,12 +73,12 @@ const ViewEventPage = () => {
     };
 
     // Check if event spans multiple days
-    const isMultiDay = event.startDate !== event.endDate;
+    const isMultiDay = event.event_start !== event.event_end;
 
-    const startDate = formatDate(event.startDate);
-    const endDate = formatDate(event.endDate);
-    const startTime = formatTime(event.startTime);
-    const endTime = formatTime(event.endTime);
+    const startDate = formatDate(event.event_start);
+    const endDate = formatDate(event.event_end);
+    const startTime = formatTime(event.event_start_time);
+    const endTime = formatTime(event.event_end_time);
 
     return (
         <div className="min-h-screen p-4 md:p-6">
@@ -64,8 +94,8 @@ const ViewEventPage = () => {
             <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-lg overflow-hidden">
                 {/* Header Section */}
                 <div className="bg-monash_blue text-white p-8">
-                    <h1 className="text-4xl font-bold mb-2">{event.name}</h1>
-                    <p className="text-xl opacity-90 mb-2">By {event.club}</p>
+                    <h1 className="text-4xl font-bold mb-2">{event.event_name}</h1>
+                    <p className="text-xl opacity-90 mb-2">By {clubName}</p>
                     <span className="bg-white text-black px-3 py-1 rounded-full text-sm font-semibold mr-2">
                         {event.category}
                     </span>
@@ -79,11 +109,11 @@ const ViewEventPage = () => {
                     <div className="mb-8">
                         <h2 className="text-2xl font-bold text-gray-800 mb-4">Event Photos</h2>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            {event.files && event.files.length > 0 ? (
-                                event.files.map((file) => (
+                            {event.event_files && event.event_files.length > 0 ? (
+                                event.event_files.map((file) => (
                                     <div key={file.id} className="bg-gray-200 h-48 rounded-lg flex items-center justify-center overflow-hidden">
                                         <img
-                                            src={test_event}
+                                            src={file.base64}
                                             alt={file.name}
                                             className="w-full h-full object-cover"
                                         />
@@ -111,7 +141,7 @@ const ViewEventPage = () => {
                         <h2 className="text-2xl font-bold text-gray-800 mb-4">Event Description</h2>
                         <div className="bg-gray-50 p-6 rounded-lg border-l-4 border-monash_blue">
                             <p className="text-gray-700 leading-relaxed whitespace-pre-line">
-                                {event.description}
+                                {event.event_desc}
                             </p>
                         </div>
                     </div>
@@ -198,8 +228,18 @@ const ViewEventPage = () => {
 
                     {/* Action Buttons */}
                     <div className="flex flex-col sm:flex-row gap-4 mt-8 w-full items-center justify-center">
-                        <button className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 mx-auto w-1/4">
-                            Join Now
+                        <button
+                            onClick={ async () => {
+                                await joinEventAPI(event.event_id, userInfo.acc_id);
+                                refreshEvent();
+                            }
+                            }
+                            className={`text-white font-semibold py-3 px-6 rounded-lg transition duration-200 mx-auto w-1/4 ${
+                                event.participants.includes(userInfo.acc_id)
+                                    ? 'bg-green-600 hover:bg-green-700'
+                                    : 'bg-blue-600 hover:bg-blue-700'
+                            }`}>
+                            {event.participants.includes(userInfo.acc_id) ? 'Joined' : 'Join'}
                         </button>
                     </div>
                 </div>

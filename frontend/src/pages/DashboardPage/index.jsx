@@ -5,7 +5,7 @@ const DashboardPage = () => {
     const teamMembers = ['Tech', 'Kang', 'Noah', 'Tianlong', 'Zuoyi'];
     const [columns, setColumns] = useState([
         {
-            id: 'backlog',
+            id: 'B',
             title: 'Backlog',
             tasks: [
                 {
@@ -29,7 +29,7 @@ const DashboardPage = () => {
             ]
         },
         {
-            id: 'wip',
+            id: 'W',
             title: 'WIP',
             tasks: [
                 {
@@ -44,7 +44,7 @@ const DashboardPage = () => {
             ]
         },
         {
-            id: 'ready-for-acceptance',
+            id: 'R',
             title: 'Ready For Acceptance',
             tasks: [
                 {
@@ -59,7 +59,7 @@ const DashboardPage = () => {
             ]
         },
         {
-            id: 'done',
+            id: 'D',
             title: 'Done',
             tasks: [
                 {
@@ -310,10 +310,10 @@ const DashboardPage = () => {
     // Column background colors
     const getColumnColor = (columnId) => {
         switch (columnId) {
-            case 'backlog': return 'bg-blue-100';
-            case 'wip': return 'bg-green-100';
-            case 'ready-for-acceptance': return 'bg-yellow-50';
-            case 'done': return 'bg-purple-100';
+            case 'B': return 'bg-blue-100';
+            case 'W': return 'bg-green-100';
+            case 'R': return 'bg-yellow-50';
+            case 'D': return 'bg-purple-100';
             default: return 'bg-gray-100';
         }
     };

@@ -13,12 +13,11 @@ import {
 import test_event from '../../assets/test_event.jpg'
 import {useNavigate} from "react-router-dom";
 import {getClub} from "@/apis/club.jsx";
-import {deleteEventAPI} from "@/apis/event.jsx";
+import {deleteEventAPI, joinEventAPI} from "@/apis/event.jsx";
 
-const EventCard = ({ event, type, onDelete }) => {
+const EventCard = ({ event, type, refreshEvent, user }) => {
     const navigate = useNavigate();
     const isMyEvent = type === 'myEvents';
-    const isJoined = event.status === 'joined';
 
     const [clubName, setClubName] = useState('');
     const fetchClub = async () => {
@@ -63,7 +62,7 @@ const EventCard = ({ event, type, onDelete }) => {
                             <button
                                 onClick={ async () => {
                                     await deleteEventAPI(event.event_id)
-                                    onDelete(); // Call the callback to refresh events
+                                    refreshEvent(); // Call the callback to refresh events
                                 }
                                 }
                                 className="flex items-center space-x-2 w-full p-2 text-sm text-red-600 hover:bg-red-50 rounded"
@@ -97,12 +96,18 @@ const EventCard = ({ event, type, onDelete }) => {
                     </>
                 ) : (
                     <>
-                        <button className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                            isJoined
+                        <button
+                            onClick={ async () => {
+                                await joinEventAPI(event.event_id, user.acc_id);
+                                refreshEvent();
+                            }
+                        }
+                            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                            event.participants.includes(user.acc_id)
                                 ? 'bg-green-100 text-green-800 hover:bg-green-200'
                                 : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
                         }`}>
-                            {isJoined ? 'Joined' : 'Join'}
+                            {event.participants.includes(user.acc_id) ? 'Joined' : 'Join'}
                         </button>
                         <button
                             onClick={() => {navigate(`/events/view/${event.event_id}`)}}

@@ -4,11 +4,11 @@ import {useEffect, useState} from "react";
 import { FiSearch, FiFilter, FiPlus, FiArchive, FiChevronRight } from 'react-icons/fi';
 import {useNavigate} from "react-router-dom";
 import {getUserInfoLS} from "@/utils/index.jsx";
-import {getEventAPI} from "@/apis/event.jsx";
+import {getEventsAPI} from "@/apis/event.jsx";
 const API_BASE_URL = 'https://task-backend-925111840449.australia-southeast2.run.app/api';
-const userInfo = getUserInfoLS() || {};
 
 const EventsPage = () => {
+    const userInfo = getUserInfoLS() || {};
     const [searchTerm, setSearchTerm] = useState("");
 
     const navigate = useNavigate();
@@ -20,7 +20,7 @@ const EventsPage = () => {
     const [eventsData, setEventsData] = useState([]);
     const fetchEvents = async () => {
         try {
-            const response = await getEventAPI();
+            const response = await getEventsAPI();
             setEventsData(response.data || []);
         } catch (e) {
             console.error(`Error fetching events: ${e}`);
@@ -73,7 +73,7 @@ const EventsPage = () => {
                               {eventsData.filter(e => e.host_id === userInfo.acc_id).length > 0 ? (
                                   eventsData.filter(e => e.host_id === userInfo.acc_id).map(event => (
                                       <div key={event.id} className="flex-shrink-0 w-110">
-                                          <EventCard event={event} type="myEvents" onDelete={refreshEvents}/>
+                                          <EventCard event={event} type="myEvents" refreshEvent={refreshEvents} user={userInfo} />
                                       </div>
                                   ))
                               ) : (
@@ -92,7 +92,7 @@ const EventsPage = () => {
                           <div className="flex justify-start items-center space-x-4">
                               {eventsData.filter(e => e.host_id !== userInfo.acc_id).map(event => (
                                   <div key={event.id} className={"flex-shrink-0 w-110"}>
-                                      <EventCard event={event} type="otherEvents" />
+                                      <EventCard event={event} type="otherEvents" refreshEvent={refreshEvents} user={userInfo} />
                                   </div>
                               ))}
                           </div>
