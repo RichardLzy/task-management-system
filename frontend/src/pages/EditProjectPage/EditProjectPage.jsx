@@ -1,10 +1,15 @@
-import React, { useMemo, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { date, object, string } from 'yup'
-import { FiArrowLeft, FiCalendar, FiX } from 'react-icons/fi'
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { date, object, string } from 'yup';
+import { FiArrowLeft, FiCalendar, FiX } from 'react-icons/fi';
+import { updateProjectAPI } from "@/apis/project.jsx";
+
+// ✅ ADDED: pull user club + list projects to find by proj_id
+import { getUserInfoLS } from "@/utils/index.jsx";
+import { getClubProjects } from "@/apis/project.jsx";
 
 const ConfirmModal = ({ open, onCancel, onConfirm, changes }) => {
-  if (!open) return null
+  if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
       <div className="bg-white w-full max-w-md rounded-2xl shadow-lg p-6">
@@ -15,8 +20,15 @@ const ConfirmModal = ({ open, onCancel, onConfirm, changes }) => {
             <div key={label} className="flex items-start justify-between gap-3">
               <span className="font-medium">{label}:</span>
               <div className="text-right">
-                <div className="text-gray-500 line-through">{String(c.before ?? '')}</div>
-                <div className="text-green-700">{String(c.after ?? '')}</div>
+                <div className="text-green-700">
+                  {label === 'Project Deadline' && c.after
+                    ? new Date(c.after).toLocaleDateString('en-US', {
+                        month: '2-digit',
+                        day: '2-digit',
+                        year: 'numeric',
+                      })
+                    : String(c.after ?? '')}
+                </div>
               </div>
             </div>
           ))}
@@ -32,125 +44,194 @@ const ConfirmModal = ({ open, onCancel, onConfirm, changes }) => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-// Track only these fields; compare by `key`, show `label` in the modal
+// fields shown in confirm modal
 const FIELDS = [
   { key: 'proj_name',     label: 'Project Name' },
   { key: 'proj_desc',     label: 'Project Description' },
   { key: 'proj_deadline', label: 'Project Deadline' },
-]
+];
 
-// helper: returns an object like { "Project Name": {before, after}, ... } only for changed fields
 const pickChanges = (before, after, fields) => {
-  const out = {}
+  const out = {};
   for (const { key, label } of fields) {
-    const b = before?.[key] ?? ''
-    const a = after?.[key] ?? ''
-    if (b !== a) out[label] = { before: b, after: a }
+    const b = before?.[key] ?? '';
+    const a = after?.[key] ?? '';
+    if (b !== a) out[label] = { before: b, after: a };
   }
-  return out
-}
+  return out;
+};
 
-const EditProjectPage = ({ onSave }) => {
-  const navigate = useNavigate()
-  const { id } = useParams()
-  const location = useLocation()
+// ✅ helper to ensure YYYY-MM-DD for PUT
+const toDateOnly = (d) => {
+  if (!d) return '';
+  if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+  const dt = new Date(d);
+  return Number.isNaN(dt.getTime()) ? '' : dt.toISOString().slice(0, 10);
+};
 
-  // Expecting: navigate(`/projects/edit/${project.id}`, { state: { project } })
-  const passedProject = location.state?.project || {}
-  const proj = useMemo(() => passedProject, [passedProject])
+const EditProjectPage = () => {
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const user = getUserInfoLS() || {}; // ✅ ADDED
 
-  // Keep fields blank; placeholders show existing values
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
+  const [original, setOriginal] = useState(null); // fetched project
+
+  // form state (empty; placeholders show original)
   const [projectData, setProjectData] = useState({
-    id: id || proj.id || '',
     proj_name: '',
     proj_desc: '',
-    proj_deadline: '', // yyyy-mm-dd
-    proj_status: proj.proj_status ?? 'I',
-    club: '' // not tracked for changes
-  })
-  const [errors, setErrors] = useState({})
-  const [showModal, setShowModal] = useState(false)
-  const [pendingPayload, setPendingPayload] = useState(null)
-  const [pendingChanges, setPendingChanges] = useState({})
+    proj_deadline: ''
+  });
 
-  // Optional validation: only validate if a value is provided
+  const [errors, setErrors] = useState({});
+  const [showModal, setShowModal] = useState(false);
+  const [pendingPayload, setPendingPayload] = useState(null);
+  const [pendingChanges, setPendingChanges] = useState({});
+
+  // validation: only validate if values provided
   const validationSchema = object({
     proj_name: string().notRequired(),
     proj_desc: string().notRequired(),
     proj_deadline: date().nullable().typeError('Invalid date format'),
-  })
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    const run = async () => {
+      if (!id) {
+        setFetchError('Missing project id');
+        setLoading(false);
+        return;
+      }
+      try {
+        // ✅ CHANGE: fetch all club projects then find by proj_id like ProjectsPage
+        const res = await getClubProjects(user.club_id);
+        const list = res?.data || [];
+        const proj =
+          list.find(p => String(p.proj_id) === String(id)) ||
+          list.find(p => String(p.id) === String(id)); // fallback if API used `id`
+
+        if (!proj) throw new Error('Project not found');
+        if (!cancelled) {
+          setOriginal(proj);
+        }
+      } catch (e) {
+        if (!cancelled) setFetchError(e?.message || 'Failed to fetch project');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    run();
+    return () => { cancelled = true; };
+  }, [id, user.club_id]); // ✅ include club_id like ProjectsPage fetch
 
   const handleInputChange = (field, value) => {
-    setProjectData(prev => ({ ...prev, [field]: value }))
-  }
+    setProjectData(prev => ({ ...prev, [field]: value }));
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
+    if (!original) {
+      navigate('/projects');
+      return;
+    }
 
     const toValidate = {
       proj_name: projectData.proj_name || undefined,
       proj_desc: projectData.proj_desc || undefined,
       proj_deadline: projectData.proj_deadline || null,
-    }
+    };
 
     try {
-      await validationSchema.validate(toValidate, { abortEarly: false })
-      setErrors({})
+      await validationSchema.validate(toValidate, { abortEarly: false });
+      setErrors({});
 
-      // Merge blanks with existing values
+      // ✅ Merge user input over original (and keep proj_id for later PUT path)
       const merged = {
-        id: projectData.id || proj.id,
-        proj_name: (projectData.proj_name || '').trim() || proj.proj_name || '',
-        proj_desc: (projectData.proj_desc || '').trim() || proj.proj_desc || '',
-        proj_deadline: projectData.proj_deadline || (proj.proj_deadline || ''),
-        proj_status: projectData.proj_status ?? proj.proj_status ?? 'I',
-        club: (projectData.club || '').trim() || proj.club || '', // not tracked
-      }
+        proj_id: original.proj_id ?? original.id, // ✅ use proj_id (fallback id if present)
+        proj_name: (projectData.proj_name || '').trim() || (original.proj_name || ''),
+        proj_desc: (projectData.proj_desc || '').trim() || (original.proj_desc || ''),
+        proj_deadline: projectData.proj_deadline || (original.proj_deadline || ''),
+        // preserve fields not edited here (status / club)
+        proj_status: original.proj_status ?? 'I',
+        club_id: original.club_id,
+      };
 
-      // Only include changed fields (by key), but label them nicely for the modal
-      const changes = pickChanges(proj, merged, FIELDS)
+      // For the confirm modal diff, compare readable date-only strings
+      const readableBefore = { ...original, proj_deadline: toDateOnly(original.proj_deadline) };
+      const readableAfter  = { ...merged,   proj_deadline: toDateOnly(merged.proj_deadline) };
+      const changes = pickChanges(readableBefore, readableAfter, FIELDS);
 
       if (Object.keys(changes).length === 0) {
-        // nothing changed; just go back
-        navigate('/projects')
-        return
+        navigate('/projects');
+        return;
       }
 
-      setPendingPayload(merged)
-      setPendingChanges(changes)
-      setShowModal(true)
+      setPendingPayload(merged);
+      setPendingChanges(changes);
+      setShowModal(true);
     } catch (error) {
-      const newError = {}
+      const newError = {};
       if (error?.inner?.length) {
         error.inner.forEach(err => {
-          if (err.path) newError[err.path] = err.message
-        })
+          if (err.path) newError[err.path] = err.message;
+        });
       } else if (error?.path) {
-        newError[error.path] = error.message
+        newError[error.path] = error.message;
       }
-      setErrors(newError)
+      setErrors(newError);
     }
-  }
+  };
 
   const handleConfirmSave = async () => {
     try {
-      if (typeof onSave === 'function') {
-        await onSave(pendingPayload)
-      } else {
-        console.log('Saving project:', pendingPayload)
+      if (pendingPayload) {
+        // ✅ PUT expects ONLY these fields in body; id goes in URL (use proj_id)
+        await updateProjectAPI(pendingPayload.proj_id, {
+          proj_name: pendingPayload.proj_name,
+          proj_desc: pendingPayload.proj_desc,
+          proj_deadline: toDateOnly(pendingPayload.proj_deadline), // ✅ ensure YYYY-MM-DD
+          proj_status: pendingPayload.proj_status,
+          club_id: pendingPayload.club_id
+        });
       }
-      navigate('/projects')
+      navigate('/projects');
     } finally {
-      setShowModal(false)
+      setShowModal(false);
     }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-lg">Loading...</div>
+      </div>
+    );
+  }
+
+  if (fetchError || !original) {
+    return (
+      <div className="min-h-screen p-6">
+        <button
+          onClick={() => navigate('/projects')}
+          className="flex items-center text-gray-600 hover:text-blue-600 transition-colors text-lg mb-4"
+        >
+          <FiArrowLeft size={20} />
+          <span className="ml-2">Back</span>
+        </button>
+        <p className="text-red-600">Error: {fetchError || 'Project not found'}</p>
+      </div>
+    );
   }
 
   return (
     <div className="min-h-screen p-4 md:p-6">
-      <div className="hover:underline decoration-monash_blue pl-6 ">
+      <div className="hover:underline decoration-monash_blue pl-6">
         <button
           onClick={() => navigate('/projects')}
           className="flex items-center text-gray-600 hover:text-monash_blue hover:underline transition-colors text-lg"
@@ -188,7 +269,7 @@ const EditProjectPage = ({ onSave }) => {
                 className={`w-full p-4 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg ${
                   errors.proj_name ? 'border-red-300' : 'border-gray-300'
                 }`}
-                placeholder={proj.proj_name || 'Leave blank to keep current'}
+                placeholder={original.proj_name || 'Leave blank to keep current'}
               />
             </div>
 
@@ -204,7 +285,7 @@ const EditProjectPage = ({ onSave }) => {
                 className={`w-full p-4 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none ${
                   errors.proj_desc ? 'border-red-300' : 'border-gray-300'
                 }`}
-                placeholder={proj.proj_desc || 'Leave blank to keep current'}
+                placeholder={original.proj_desc || 'Leave blank to keep current'}
               />
             </div>
           </section>
@@ -229,7 +310,7 @@ const EditProjectPage = ({ onSave }) => {
                   className={`w-full pl-12 pr-4 py-4 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                     errors.proj_deadline ? 'border-red-300' : 'border-gray-300'
                   }`}
-                  placeholder={proj.proj_deadline || ''}
+                  placeholder={new Date(original.proj_deadline).toISOString().slice(0, 10) || ''}
                 />
               </div>
             </div>
@@ -261,7 +342,7 @@ const EditProjectPage = ({ onSave }) => {
         onConfirm={handleConfirmSave}
       />
     </div>
-  )
-}
+  );
+};
 
-export default EditProjectPage
+export default EditProjectPage;
