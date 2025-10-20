@@ -171,9 +171,18 @@ const DashboardPage = () => {
             const taskData = {
                 ...newTask,
                 task_status: columnId,
-                proj_id: 1 // You might want to make this dynamic
+                proj_id: 1
             };
+            newTask.assigned_to.map(assignee => {
+                const notificationData = {
+                    acc_id: assignee.acc_id,
+                    notif_title: `You have been assigned a new task \"${newTask.task_name}"\"`,
+                    notif_desc: `Task description:\n${task.task_desc}`,
+                    checked: 0,
+                }
 
+
+            })
             const response = await addTaskAPI(taskData);
             await fetchData(); // Refresh data
 
@@ -235,11 +244,10 @@ const DashboardPage = () => {
             if (!taskToUpdate) return;
 
             const updatedTask = {
-                ...taskToUpdate,
                 task_status: toColumnId
             };
             console.log(updatedTask)
-            await updateTaskAPI(updatedTask, updatedTask.task_id);
+            await updateTaskAPI(updatedTask, taskId);
             await fetchData(); // Refresh data
         } catch (error) {
             console.error('Error moving task:', error);

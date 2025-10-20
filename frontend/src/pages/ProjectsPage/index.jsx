@@ -1,50 +1,29 @@
 import {useNavigate} from "react-router-dom";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {FiFilter, FiPlus, FiSearch} from "react-icons/fi";
 import ProjectCard from "@/components/project/ProjectCard.jsx";
 import SectionHeader from "@comp/SectionHeader.jsx";
+import {getEventsAPI} from "@/apis/event.jsx";
+import {getAllProjectsAPI} from "@/apis/project.jsx";
 
 const ProjectsPage = () => {
     const [searchTerm, setSearchTerm] = useState("");
 
     const navigate = useNavigate();
-    const [projects, setProjects] = useState([
-        {
-            id: 1,
-            proj_name: 'Website Redesign',
-            proj_desc: 'Update UI/UX for main page',
-            proj_deadline: '2025/10/30',
-            proj_status: 'I',
-            club: 'Computer Science Club'
-        },
-        {
-            id: 2,
-            proj_name: 'API Setup',
-            proj_desc: 'Setup all API endpoints',
-            proj_deadline: '2025/10/17',
-            proj_status: 'I',
-            club: 'Computer Science Club'
-        },
-        {
-            id: 3,
-            proj_name: 'Task Management System',
-            proj_desc: 'System designed for university students',
-            proj_deadline: '2025/10/17',
-            proj_status: 'I',
-            club: 'Computer Science Club'
-        }
-        ]);
+    const [projects, setProjects] = useState([]);
 
-    const handleStatusChange = (id) => {
-        setProjects(projects.map(project =>
-            project.id === id
-                ? {
-                    ...project,
-                    proj_status: project.proj_status === 'I' ? 'C' : 'I'
-                }
-                : project
-        ));
-    };
+    const fetchProjects = async () => {
+        try {
+            const response = await getAllProjectsAPI();
+            setProjects(response.data || []);
+        } catch (e) {
+            console.error(`Error fetching projects: ${e}`);
+        }
+    }
+
+    useEffect(() => {
+        fetchProjects();
+    });
 
     return (
         <div className="min-h-screen md:p-6">
@@ -81,7 +60,7 @@ const ProjectsPage = () => {
                             <div className="flex justify-start items-center space-x-4">
                                 {projects.map(project => (
                                     <div key={project.id} className={"flex-shrink-0 w-110"}>
-                                        <ProjectCard project={project} onStatusChange={handleStatusChange} type="myProjects" />
+                                        <ProjectCard project={project} onStatusChange={fetchProjects} type="myProjects" />
                                     </div>
                                 ))}
                             </div>
