@@ -1,26 +1,26 @@
-import {React, useEffect, useState} from 'react'
+import {React, useEffect, useState} from 'react';
 import {FiChevronRight, FiEdit, FiEdit2, FiMoreHorizontal, FiLogOut, FiUsers, FiTrash2} from "react-icons/fi";
 import {useNavigate} from "react-router-dom";
 import { getClub } from "@/apis/club.jsx";
+import {toggleProjectStatusAPI} from "@/apis/project.jsx";
 
 const ProjectCard = ({ project, onStatusChange, onArchive, type }) => {
     const [clubName, setClubName] = useState('');
-    useEffect(() => {
-        const fetchClubName = async () => {
-            try {
-            const res = await getClub(project.club_id);
-            setClubName(res.data.club_name);
-            } catch (e) {
-            setClubName("Unknown Club");
-            console.error("Failed to load club name", e);
-            }
-        };
-
-        fetchClubName();
-    }, [project.club_id]);
-
     const navigate = useNavigate();
     const isMyProject = type === 'myProjects';
+
+    const fetchClub = async () => {
+        try {
+            const response = await getClub(project.club_id);
+            setClubName(response.data.club_name || '');
+        } catch (e) {
+            console.error(`Error fetching club: ${e}`);
+        }
+    }
+
+    useEffect(() => {
+        fetchClub();
+    });
     // Format date for display
     const formatDate = (dateString) => {
         return new Date(dateString).toLocaleDateString('en-US', {
@@ -106,7 +106,8 @@ const ProjectCard = ({ project, onStatusChange, onArchive, type }) => {
 
             <div className="flex justify-between items-center">
                 {!isMyProject && (<button
-                    onClick={() => onStatusChange(project.proj_id)}  // Fixed: use arrow function
+                    onClick={async () => {
+                        await toggleProjectStatusAPI(project.proj_id);}}
                     className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                         project.proj_status === 'I'
                             ? 'bg-blue-100 text-gray-800 hover:bg-gray-200'

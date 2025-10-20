@@ -127,7 +127,7 @@ const ProjectsPage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6">
             {projects.map(project => (
               <div key={project.id} className={"flex-shrink-0 w-110"}>
-                <ProjectCard project={project} onStatusChange={handleStatusChange} onArchive={handleArchive} type={cardType} />
+                <ProjectCard project={project} onStatusChange={fetchData} onArchive={handleArchive} type={cardType} />
               </div>
             ))}
           </div>

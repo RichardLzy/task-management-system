@@ -1,24 +1,29 @@
 import {useEffect, useState} from 'react';
-import { FiPlus, FiMoreHorizontal, FiEdit2, FiTrash2, FiX, FiClock, FiSave, FiCalendar } from 'react-icons/fi';
+import { FiPlus, FiMoreHorizontal, FiEdit2, FiTrash2, FiX, FiClock, FiSave, FiCalendar, FiFolder } from 'react-icons/fi';
 import {getUserInfoLS} from "@/utils/index.jsx";
 import { getClubMembers } from "@/apis/club.jsx";
-import {addTaskAPI, deleteTaskAPI, getClubTasks, updateTaskAPI} from "@/apis/task.jsx"; // Assuming these API functions exist
+import {addTaskAPI, deleteTaskAPI, getClubTasks, updateTaskAPI} from "@/apis/task.jsx";
+import {addNotificationAPI} from "@/apis/notification.jsx";
+import {getClubProjectsAPI} from "@/apis/project.jsx"; // Assuming these API functions exist
 
 const DashboardPage = () => {
     const user = getUserInfoLS() || {};
     const [teamMembers, setTeamMembers] = useState([]);
     const [tasks, setTasks] = useState([]);
+    const [projects, setProjects] = useState([]);
     const [loading, setLoading] = useState(true);
 
     // Fetch team members and tasks
     const fetchData = async () => {
         try {
-            const [membersResponse, tasksResponse] = await Promise.all([
+            const [membersResponse, tasksResponse, projectsResponse] = await Promise.all([
                 getClubMembers(user.club_id),
-                getClubTasks(user.club_id)
+                getClubTasks(user.club_id),
+                getClubProjectsAPI(user.club_id)
             ]);
             setTeamMembers(membersResponse.data || []);
             setTasks(tasksResponse.data || []);
+            setProjects(projectsResponse.data || []);
         } catch (e) {
             console.error(`Error fetching data: ${e}`);
         } finally {
@@ -60,6 +65,7 @@ const DashboardPage = () => {
         assigned_to: [],
         task_deadline: '',
         task_priority: 'M',
+        proj_id: '' // Default to empty, user must select
     });
     const [activeColumn, setActiveColumn] = useState(null);
     const [draggedTask, setDraggedTask] = useState(null);
@@ -70,7 +76,14 @@ const DashboardPage = () => {
         assigned_to: [],
         task_deadline: '',
         task_priority: 'M',
+        proj_id: '',
     });
+
+    // Get project name by ID
+    const getProjectName = (proj_id) => {
+        const project = projects.find(proj => proj.proj_id === proj_id);
+        return project ? project.proj_name : 'Unknown Project';
+    };
 
     // Time ago calculation function
     const getTimeAgo = (dateString) => {
@@ -171,9 +184,18 @@ const DashboardPage = () => {
             const taskData = {
                 ...newTask,
                 task_status: columnId,
-                proj_id: 1 // You might want to make this dynamic
             };
+            newTask.assigned_to.map( async (assignee_id) => {
+                const notificationData = {
+                    acc_id: assignee_id,
+                    notif_title: `You have been assigned a new task "${newTask.task_name}"`,
+                    notif_desc: `Task description:\n${newTask.task_desc}`,
+                    checked: 0,
+                }
+                console.log(notificationData);
+                await addNotificationAPI(notificationData);
 
+            })
             const response = await addTaskAPI(taskData);
             await fetchData(); // Refresh data
 
@@ -184,6 +206,7 @@ const DashboardPage = () => {
                 assigned_to: [],
                 task_deadline: '',
                 task_priority: 'M',
+                proj_id: '',
             });
             setActiveColumn(null);
         } catch (error) {
@@ -200,19 +223,40 @@ const DashboardPage = () => {
             assigned_to: [...task.assigned_to],
             task_deadline: task.task_deadline ? task.task_deadline.split('T')[0] : '',
             task_priority: task.task_priority,
+            proj_id: task.proj_id,
         });
     };
 
     // Save edited task
-    const saveEdit = async (updatedData) => {
+    const saveEdit = async (updatedData, task) => {
         try {
             const taskData = {
                 ...updatedData,
                 task_id: editingTask.task_id,
                 task_status: editingTask.task_status,
-                proj_id: editingTask.proj_id
             };
-            console.log(taskData)
+            const newAssignees = updatedData.assigned_to.filter(x => !task.assigned_to.includes(x));
+            newAssignees.map( async (assignee_id) => {
+                const notificationData = {
+                    acc_id: assignee_id,
+                    notif_title: `You have been assigned a new task "${updatedData.task_name}"`,
+                    notif_desc: `Task description:\n${updatedData.task_desc}`,
+                    checked: 0,
+                }
+                await addNotificationAPI(notificationData);
+            })
+
+            const removedAssignees = task.assigned_to.filter(x => !updatedData.assigned_to.includes(x));
+            removedAssignees.map( async (assignee_id) => {
+                const notificationData = {
+                    acc_id: assignee_id,
+                    notif_title: `You have been removed from task "${updatedData.task_name}"`,
+                    notif_desc: `Task description:\n${updatedData.task_desc}\nOld Task name ${task.task_name}`,
+                    checked: 0,
+                }
+                await addNotificationAPI(notificationData);
+            })
+
             await updateTaskAPI(taskData, taskData.task_id);
             await fetchData(); // Refresh data
             setEditingTask(null);
@@ -235,11 +279,10 @@ const DashboardPage = () => {
             if (!taskToUpdate) return;
 
             const updatedTask = {
-                ...taskToUpdate,
                 task_status: toColumnId
             };
             console.log(updatedTask)
-            await updateTaskAPI(updatedTask, updatedTask.task_id);
+            await updateTaskAPI(updatedTask, taskId);
             await fetchData(); // Refresh data
         } catch (error) {
             console.error('Error moving task:', error);
@@ -331,7 +374,7 @@ const DashboardPage = () => {
 
         const handleSave = () => {
             if (!formData.task_name.trim()) return;
-            onSave(formData);
+            onSave(formData, task);
         };
 
         const toggleAssignee = (acc_id) => {
@@ -380,6 +423,29 @@ const DashboardPage = () => {
                             rows="3"
                             className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                         />
+                    </div>
+
+                    {/* Project Selection */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Project *
+                        </label>
+                        <div className="relative">
+                            <FiFolder className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
+                            <select
+                                value={formData.proj_id}
+                                onChange={(e) => setFormData(prev => ({ ...prev, proj_id: e.target.value }))}
+                                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none bg-white"
+                                required
+                            >
+                                <option value="">Select a project</option>
+                                {projects.map(project => (
+                                    <option key={project.proj_id} value={project.proj_id}>
+                                        {project.proj_name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
                     </div>
 
                     {/* Priority Selection */}
@@ -544,6 +610,29 @@ const DashboardPage = () => {
                                             />
                                         </div>
 
+                                        {/* Project Selection */}
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                Project *
+                                            </label>
+                                            <div className="relative">
+                                                <FiFolder className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
+                                                <select
+                                                    value={newTask.proj_id}
+                                                    onChange={(e) => setNewTask(prev => ({ ...prev, proj_id: e.target.value }))}
+                                                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none bg-white"
+                                                    required
+                                                >
+                                                    <option value="">Select a project</option>
+                                                    {projects.map(project => (
+                                                        <option key={project.proj_id} value={project.proj_id}>
+                                                            {project.proj_name}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+                                        </div>
+
                                         {/* Priority Selection */}
                                         <div>
                                             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -622,7 +711,13 @@ const DashboardPage = () => {
                                             <button
                                                 onClick={() => {
                                                     setActiveColumn(null);
-                                                    setNewTask({ task_name: '', task_desc: '', assigned_to: [], task_priority: 'M' });
+                                                    setNewTask({
+                                                        task_name: '',
+                                                        task_desc: '',
+                                                        assigned_to: [],
+                                                        task_priority: 'M',
+                                                        proj_id: ''
+                                                    });
                                                 }}
                                                 className="p-2 text-gray-500 hover:text-gray-700"
                                             >
@@ -652,9 +747,14 @@ const DashboardPage = () => {
                                                     onDragStart={(e) => handleDragStart(e, task, column.id)}
                                                     className="bg-white rounded-lg p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-move"
                                                 >
-                                                    {/* Task Header */}
                                                     <div className="flex justify-between items-start mb-2">
-                                                        <h3 className="font-medium text-gray-900">{task.task_name}</h3>
+                                                        <div>
+                                                            <h3 className="font-medium text-gray-900">{task.task_name}</h3>
+                                                            <div className="flex items-center text-xs text-gray-500 mt-1">
+                                                                <FiFolder size={12} className="mr-1" />
+                                                                <span>{getProjectName(task.proj_id)}</span>
+                                                            </div>
+                                                        </div>
                                                         <div className="relative group">
                                                             <button className="text-gray-400 hover:text-gray-600 p-1">
                                                                 <FiMoreHorizontal size={16} />
