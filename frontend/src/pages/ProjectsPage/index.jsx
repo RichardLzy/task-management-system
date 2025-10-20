@@ -35,42 +35,6 @@ const ProjectsPage = () => {
 
   const cardType = user.role_id === 1 ? "clubProjects" : "myProjects";
 
-  const handleStatusChange = async (id) => {
-    try {
-      // Find using proj_id
-      const current = projects.find(p => p.proj_id === id);
-      console.log(current);
-      if (!current) {
-        console.error(`handleStatusChange: project ${id} not found`);
-        return;
-      }
-
-      const newStatus = current.proj_status === 'I' ? 'C' : 'I';
-
-      const payload = {
-        proj_name: current.proj_name,
-        proj_desc: current.proj_desc,
-        proj_deadline: new Date(current.proj_deadline).toISOString().slice(0, 10),
-        proj_status: newStatus,
-        club_id: current.club_id,
-      };
-      console.log(payload);
-      await updateProjectAPI(id, payload);
-      await fetchData(); // authoritative refresh
-    } catch (error) {
-      console.error('Error updating project status:', error?.response?.data ?? error);
-    }
-  };
-
-  const handleArchive = async (id) => {
-    try {
-      await deleteProjectAPI(id);
-      await fetchData(); // Refresh data
-    } catch (error) {
-      console.error('Error archiving project:', error);
-    }
-  };
-
   useEffect(() => {
     const q = searchTerm.trim().toLowerCase();
     if (!q) {
@@ -125,11 +89,19 @@ const ProjectsPage = () => {
         <section className="mb-8">
           <SectionHeader title="My Projects >" />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6">
-            {projects.map(project => (
-              <div key={project.id} className={"flex-shrink-0 w-110"}>
-                <ProjectCard project={project} onStatusChange={fetchData} onArchive={handleArchive} type={cardType} />
-              </div>
-            ))}
+            {projects.length > 0 ? (
+              projects.map((project) => (
+                <div key={project.proj_id} className="flex-shrink-0 w-110">
+                  <ProjectCard
+                    project={project}
+                    onStatusChange={fetchData}
+                    type={cardType}
+                  />
+                </div>
+              ))
+            ) : (
+              <div key="no-projects">You have no projects</div>
+            )}
           </div>
         </section>
 

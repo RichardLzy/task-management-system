@@ -2,9 +2,9 @@ import {React, useEffect, useState} from 'react';
 import {FiChevronRight, FiEdit, FiEdit2, FiMoreHorizontal, FiLogOut, FiUsers, FiTrash2} from "react-icons/fi";
 import {useNavigate} from "react-router-dom";
 import { getClub } from "@/apis/club.jsx";
-import {toggleProjectStatusAPI} from "@/apis/project.jsx";
+import {deleteProjectAPI, toggleProjectStatusAPI} from "@/apis/project.jsx";
 
-const ProjectCard = ({ project, onStatusChange, onArchive, type }) => {
+const ProjectCard = ({ project, onStatusChange, type }) => {
     const [clubName, setClubName] = useState('');
     const navigate = useNavigate();
     const isMyProject = type === 'myProjects';
@@ -89,7 +89,10 @@ const ProjectCard = ({ project, onStatusChange, onArchive, type }) => {
                                 <span>Edit</span>
                             </button>
                             <button
-                                onClick={() => onArchive(project.proj_id)}
+                                onClick={async () => {
+                                    await deleteProjectAPI(project.proj_id);
+                                    await onStatusChange();
+                                }}
                                 className="flex items-center space-x-2 w-full p-2 text-sm text-red-600 hover:bg-red-50 rounded"
                             >
                                 <FiTrash2 size={14} />
@@ -107,7 +110,9 @@ const ProjectCard = ({ project, onStatusChange, onArchive, type }) => {
             <div className="flex justify-between items-center">
                 {!isMyProject && (<button
                     onClick={async () => {
-                        await toggleProjectStatusAPI(project.proj_id);}}
+                        await toggleProjectStatusAPI(project.proj_id);
+                        await onStatusChange();
+                    }}
                     className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                         project.proj_status === 'I'
                             ? 'bg-blue-100 text-gray-800 hover:bg-gray-200'
