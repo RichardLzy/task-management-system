@@ -4,7 +4,7 @@ import { FiFilter, FiPlus, FiSearch } from "react-icons/fi";
 import ProjectCard from "@/components/project/ProjectCard.jsx";
 import SectionHeader from "@comp/SectionHeader.jsx";
 import { getUserInfoLS } from "@/utils/index.jsx";
-import { getClubProjects, updateProjectAPI, deleteProjectAPI } from "@/apis/project.jsx";
+import { getClubProjectsAPI, updateProjectAPI, deleteProjectAPI } from "@/apis/project.jsx";
 
 const ProjectsPage = () => {
   const user = getUserInfoLS() || {};
@@ -19,7 +19,7 @@ const ProjectsPage = () => {
   // Fetch projects
   const fetchData = async () => {
     try {
-      const projects = await getClubProjects(user.club_id);
+      const projects = await getClubProjectsAPI(user.club_id);
       setProjects(projects.data || []);
       setAllProjects(projects.data || []);
     } catch (e) {

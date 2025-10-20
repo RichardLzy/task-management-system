@@ -6,7 +6,7 @@ import { updateProjectAPI } from "@/apis/project.jsx";
 
 // ✅ ADDED: pull user club + list projects to find by proj_id
 import { getUserInfoLS } from "@/utils/index.jsx";
-import { getClubProjects } from "@/apis/project.jsx";
+import { getClubProjectsAPI } from "@/apis/project.jsx";
 
 const ConfirmModal = ({ open, onCancel, onConfirm, changes }) => {
   if (!open) return null;
@@ -110,7 +110,7 @@ const EditProjectPage = () => {
       }
       try {
         // ✅ CHANGE: fetch all club projects then find by proj_id like ProjectsPage
-        const res = await getClubProjects(user.club_id);
+        const res = await getClubProjectsAPI(user.club_id);
         const list = res?.data || [];
         const proj =
           list.find(p => String(p.proj_id) === String(id)) ||
