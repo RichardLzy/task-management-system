@@ -4,7 +4,6 @@ import { date, object, string } from 'yup';
 import { FiArrowLeft, FiCalendar, FiX } from 'react-icons/fi';
 import { updateProjectAPI } from "@/apis/project.jsx";
 
-// ✅ ADDED: pull user club + list projects to find by proj_id
 import { getUserInfoLS } from "@/utils/index.jsx";
 import { getClubProjectsAPI } from "@/apis/project.jsx";
 
@@ -47,6 +46,12 @@ const ConfirmModal = ({ open, onCancel, onConfirm, changes }) => {
   );
 };
 
+const formatToMMDDYYYY = (dateStr) => {
+  if (!dateStr) return '';
+  const [year, month, day] = dateStr.split('-');
+  return `${month}-${day}-${year}`;
+};
+
 // fields shown in confirm modal
 const FIELDS = [
   { key: 'proj_name',     label: 'Project Name' },
@@ -64,7 +69,6 @@ const pickChanges = (before, after, fields) => {
   return out;
 };
 
-// ✅ helper to ensure YYYY-MM-DD for PUT
 const toDateOnly = (d) => {
   if (!d) return '';
   if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
@@ -75,7 +79,7 @@ const toDateOnly = (d) => {
 const EditProjectPage = () => {
   const navigate = useNavigate();
   const { id } = useParams();
-  const user = getUserInfoLS() || {}; // ✅ ADDED
+  const user = getUserInfoLS() || {};
 
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState('');
@@ -93,11 +97,20 @@ const EditProjectPage = () => {
   const [pendingPayload, setPendingPayload] = useState(null);
   const [pendingChanges, setPendingChanges] = useState({});
 
+  // Get current date for validation (same as ProjectFormPage)
+  const today = new Date();
+  const tzOffset = today.getTimezoneOffset() * 60000;
+  const todayYMD = new Date(today - tzOffset).toISOString().slice(0, 10);
+
   // validation: only validate if values provided
   const validationSchema = object({
     proj_name: string().notRequired(),
     proj_desc: string().notRequired(),
-    proj_deadline: date().nullable().typeError('Invalid date format'),
+    proj_deadline: date().nullable().typeError('Invalid date format').test(
+        'future-date', 
+        'Project due date is invalid', 
+        (v) => !v || v > today // Only validate if a date is provided and it must be future
+      ),
   });
 
   useEffect(() => {
@@ -109,7 +122,6 @@ const EditProjectPage = () => {
         return;
       }
       try {
-        // ✅ CHANGE: fetch all club projects then find by proj_id like ProjectsPage
         const res = await getClubProjectsAPI(user.club_id);
         const list = res?.data || [];
         const proj =
@@ -128,7 +140,7 @@ const EditProjectPage = () => {
     };
     run();
     return () => { cancelled = true; };
-  }, [id, user.club_id]); // ✅ include club_id like ProjectsPage fetch
+  }, [id, user.club_id]);
 
   const handleInputChange = (field, value) => {
     setProjectData(prev => ({ ...prev, [field]: value }));
@@ -151,9 +163,8 @@ const EditProjectPage = () => {
       await validationSchema.validate(toValidate, { abortEarly: false });
       setErrors({});
 
-      // ✅ Merge user input over original (and keep proj_id for later PUT path)
       const merged = {
-        proj_id: original.proj_id ?? original.id, // ✅ use proj_id (fallback id if present)
+        proj_id: original.proj_id ?? original.id,
         proj_name: (projectData.proj_name || '').trim() || (original.proj_name || ''),
         proj_desc: (projectData.proj_desc || '').trim() || (original.proj_desc || ''),
         proj_deadline: projectData.proj_deadline || (original.proj_deadline || ''),
@@ -191,11 +202,10 @@ const EditProjectPage = () => {
   const handleConfirmSave = async () => {
     try {
       if (pendingPayload) {
-        // ✅ PUT expects ONLY these fields in body; id goes in URL (use proj_id)
         await updateProjectAPI(pendingPayload.proj_id, {
           proj_name: pendingPayload.proj_name,
           proj_desc: pendingPayload.proj_desc,
-          proj_deadline: toDateOnly(pendingPayload.proj_deadline), // ✅ ensure YYYY-MM-DD
+          proj_deadline: toDateOnly(pendingPayload.proj_deadline), 
           proj_status: pendingPayload.proj_status,
           club_id: pendingPayload.club_id
         });
@@ -299,7 +309,7 @@ const EditProjectPage = () => {
 
             <div>
               <label className={`block text-sm font-medium mb-2 ${errors.proj_deadline ? 'text-red-700' : 'text-gray-700'}`}>
-                {errors.proj_deadline ? errors.proj_deadline : 'Deadline'}
+                {errors.proj_deadline ? errors.proj_deadline : 'Project Due Date'}
               </label>
               <div className="relative">
                 <FiCalendar className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
@@ -307,10 +317,11 @@ const EditProjectPage = () => {
                   type="date"
                   value={projectData.proj_deadline}
                   onChange={(e) => handleInputChange('proj_deadline', e.target.value)}
+                  min = {todayYMD}
                   className={`w-full pl-12 pr-4 py-4 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                     errors.proj_deadline ? 'border-red-300' : 'border-gray-300'
                   }`}
-                  placeholder={new Date(original.proj_deadline).toISOString().slice(0, 10) || ''}
+                  placeholder={original.proj_deadline}
                 />
               </div>
             </div>
