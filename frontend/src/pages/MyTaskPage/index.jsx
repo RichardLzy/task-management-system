@@ -91,7 +91,7 @@ export default function MyTasksPage() {
     if (!selectedTask) return;
     const interval = setInterval(() => {
       fetchComments(selectedTask.task_id);
-    }, 5000);
+    }, 2000);
     return () => clearInterval(interval);
   }, [selectedTask]);
 
