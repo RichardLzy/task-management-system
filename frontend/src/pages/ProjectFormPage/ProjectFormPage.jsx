@@ -22,10 +22,16 @@ const ProjectFormPage = () => {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
+  const today = new Date();
+  const tzOffset = today.getTimezoneOffset() * 60000;
+  const todayYMD = new Date(today - tzOffset).toISOString().slice(0, 10);
+
   const validationSchema = object({
     proj_name: string().required("Project name is required"),
     proj_desc: string().required("Project description is required"),
-    proj_deadline: date().required("Project due date is required"),
+    proj_deadline: date().required("Project due date is required").test(
+      "future-date", "Project due date is invalid", (v) => !!v && v > today
+    ),
   });
 
   const handleInputChange = (field, value) => {
@@ -38,6 +44,7 @@ const ProjectFormPage = () => {
     setSubmitting(true);
 
     try {
+      console.log(projectData.proj_deadline);
       // Validate first
       await validationSchema.validate(projectData, { abortEarly: false });
 
@@ -160,7 +167,7 @@ const ProjectFormPage = () => {
               >
                 {errors.proj_deadline
                   ? errors.proj_deadline
-                  : "Event Start Date*"}
+                  : "Project Due Date*"}
               </label>
               <div className="relative">
                 <FiCalendar
@@ -173,6 +180,7 @@ const ProjectFormPage = () => {
                   onChange={(e) =>
                     handleInputChange("proj_deadline", e.target.value)
                   }
+                  min={todayYMD}
                   className={`w-full pl-12 pr-4 py-4 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                     errors.proj_deadline ? "border-red-300" : "border-gray-300"
                   }`}
