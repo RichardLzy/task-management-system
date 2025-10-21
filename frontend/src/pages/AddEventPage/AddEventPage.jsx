@@ -35,7 +35,22 @@ const AddEventPage = () => {
         event_files: array().notRequired(),
         event_start_time: string().required("Event start time is required"),
         event_start: date().required("Event start date is required"),
-        event_end_time: string().required("Event end time is required"),
+        event_end_time: string().required("Event end time is required").test(
+            'is-after-start',
+            'End time must be after start time',
+            function(value) {
+                const { event_start_time } = this.parent;
+
+                // If either value is missing, don't validate this rule
+                if (!event_start_time || !value) return true;
+
+                // Convert time strings to Date objects for comparison
+                const start = new Date(`1970-01-01T${event_start_time}`);
+                const end = new Date(`1970-01-01T${value}`);
+
+                return end >= start;
+            }
+        ),
         event_end: date().required("Event end date is required"),
         location: string().required("Event location is required"),
     })
@@ -429,6 +444,7 @@ const AddEventPage = () => {
                                                 : 'border-gray-300'
                                             }
                                             `}
+                                            min={eventData.startTime}
                                         />
                                     </div>
                                 </div>
@@ -458,6 +474,7 @@ const AddEventPage = () => {
                                                 : 'border-gray-300'
                                             }
                                             `}
+                                            min={new Date().toISOString().split('T')[0]}
                                         />
                                     </div>
                                 </div>
@@ -485,6 +502,7 @@ const AddEventPage = () => {
                                                 : 'border-gray-300'
                                                 }
                                             `}
+                                            min={eventData.event_start ? new Date(eventData.event_start).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]}
                                         />
                                     </div>
                                 </div>

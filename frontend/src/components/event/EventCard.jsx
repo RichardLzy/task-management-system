@@ -53,7 +53,7 @@ const EventCard = ({ event, type, refreshEvent, user }) => {
             </div>
             <div className="flex justify-between items-start mb-3">
                 <span className="text-sm font-medium text-gray-500">{formatDate(event.event_start)} - {formatDate(event.event_end)}</span>
-                {isMyEvent && (
+                {(isMyEvent && user.role_id === 1) && (
                     <div className="relative group">
                         <button className="text-gray-400 hover:text-gray-600 p-1">
                             <FiMoreHorizontal size={16} />

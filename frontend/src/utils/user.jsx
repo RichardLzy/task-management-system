@@ -13,7 +13,6 @@ function getUserInfoLS() {
   if (!userInfoStr) return {};
   
   try {
-      console.log(JSON.parse(userInfoStr));
     return JSON.parse(userInfoStr);
   } catch (error) {
     console.error("Failed to parse user info, invalid data has been cleared", error);

@@ -14,26 +14,33 @@ const DashboardPage = () => {
     const [loading, setLoading] = useState(true);
 
     // Fetch team members and tasks
-    const fetchData = async () => {
-        try {
-            const [membersResponse, tasksResponse, projectsResponse] = await Promise.all([
-                getClubMembers(user.club_id),
-                getClubTasks(user.club_id),
-                getClubProjectsAPI(user.club_id)
-            ]);
-            setTeamMembers(membersResponse.data || []);
-            setTasks(tasksResponse.data || []);
-            setProjects(projectsResponse.data || []);
-        } catch (e) {
-            console.error(`Error fetching data: ${e}`);
-        } finally {
-            setLoading(false);
-        }
-    };
+        const fetchData = async () => {
+            try {
+                const [membersResponse, tasksResponse, projectsResponse] = await Promise.all([
+                    getClubMembers(user.club_id),
+                    getClubTasks(user.club_id),
+                    getClubProjectsAPI(user.club_id)
+                ]);
+                setTeamMembers(membersResponse.data || []);
+                setTasks(tasksResponse.data || []);
+                setProjects(projectsResponse.data || []);
+            } catch (e) {
+                console.error(`Error fetching data: ${e}`);
+            } finally {
+                setLoading(false);
+            }
+        };
 
     useEffect(() => {
-        fetchData();
-    }, [user.club_id]);
+        const intervalId = setInterval(() => {
+            fetchData();
+        }, 5000);
+
+        // Cleanup function - runs when component unmounts
+        return () => {
+            clearInterval(intervalId);
+        };
+    }, []);
 
     // Organize tasks into columns based on task_status
     const columns = [
@@ -64,7 +71,7 @@ const DashboardPage = () => {
         task_desc: '',
         assigned_to: [],
         task_deadline: '',
-        task_priority: 'M',
+        task_priority: '',
         proj_id: '' // Default to empty, user must select
     });
     const [activeColumn, setActiveColumn] = useState(null);
@@ -75,7 +82,7 @@ const DashboardPage = () => {
         task_desc: '',
         assigned_to: [],
         task_deadline: '',
-        task_priority: 'M',
+        task_priority: '',
         proj_id: '',
     });
 
@@ -205,7 +212,7 @@ const DashboardPage = () => {
                 task_desc: '',
                 assigned_to: [],
                 task_deadline: '',
-                task_priority: 'M',
+                task_priority: '',
                 proj_id: '',
             });
             setActiveColumn(null);

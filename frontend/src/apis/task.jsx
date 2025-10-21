@@ -36,3 +36,10 @@ export function getClubTasks(clubId) {
         method: 'GET',
     });
 }
+
+export function getProjectTasks(projectId) {
+    return baseAPI({
+        url: `https://task-backend-925111840449.australia-southeast2.run.app/api/projects/${projectId}/tasks`,
+        method: 'GET',
+    });
+}

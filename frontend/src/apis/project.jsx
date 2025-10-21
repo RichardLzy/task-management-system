@@ -7,6 +7,14 @@ export function getAllProjectsAPI() {
     });
 }
 
+
+export function getProjectAPI(projectId) {
+    return baseAPI({
+        url: `https://task-backend-925111840449.australia-southeast2.run.app/api/projects/${projectId}`,
+        method: 'GET',
+    });
+}
+
 // Create a new project
 export function createProjectAPI(formdata) {
     return baseAPI({

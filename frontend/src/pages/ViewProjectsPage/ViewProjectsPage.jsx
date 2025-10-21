@@ -1,90 +1,104 @@
-import React, {useState} from 'react'
-import {FiCalendar, FiClock, FiEdit2, FiMoreHorizontal, FiPlus, FiSave, FiTrash2, FiX} from "react-icons/fi";
+import React, {useEffect, useState} from 'react'
+import {
+    FiArrowLeft,
+    FiCalendar,
+    FiClock,
+    FiEdit2,
+    FiFolder,
+    FiMoreHorizontal,
+    FiPlus,
+    FiSave,
+    FiTrash2,
+    FiX
+} from "react-icons/fi";
+import {getUserInfoLS} from "@/utils/index.jsx";
+import {getClubMembers} from "@/apis/club.jsx";
+import {addTaskAPI, deleteTaskAPI, getProjectTasks, updateTaskAPI} from "@/apis/task.jsx";
+import {addNotificationAPI} from "@/apis/notification.jsx";
+import {useNavigate, useParams} from "react-router-dom";
+import {getProjectAPI} from "@/apis/project.jsx";
 
 const ViewProjectsPage = () => {
-    const teamMembers = ['Tech', 'Kang', 'Noah', 'Tianlong', 'Zuoyi'];
-    const [columns, setColumns] = useState([
-        {
-            id: 'backlog',
-            title: 'Backlog',
-            tasks: [
-                {
-                    id: 1,
-                    title: 'Design new dashboard',
-                    description: 'Create wireframes for admin dashboard',
-                    assignees: ['Tech'],
-                    priority: 'high',
-                    deadline: '2025-10-10',
-                    createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString() // 2 days ago
-                },
-                {
-                    id: 2,
-                    title: 'Research competitors',
-                    description: 'Analyze competitor features and pricing',
-                    assignees: ['Kang', 'Tianlong'],
-                    priority: 'medium',
-                    deadline: new Date(),
-                    createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString() // 5 hours ago
-                }
-            ]
-        },
-        {
-            id: 'wip',
-            title: 'WIP',
-            tasks: [
-                {
-                    id: 3,
-                    title: 'Develop auth system',
-                    description: 'Implement OAuth and JWT tokens',
-                    assignees: ['Zuoyi'],
-                    priority: 'high',
-                    deadline: '2025-10-9',
-                    createdAt: new Date(Date.now() - 30 * 60 * 1000).toISOString() // 30 minutes ago
-                }
-            ]
-        },
-        {
-            id: 'ready-for-acceptance',
-            title: 'Ready For Acceptance',
-            tasks: [
-                {
-                    id: 4,
-                    title: 'Code review API',
-                    description: 'Review the new REST API endpoints',
-                    assignees: ['Noah'],
-                    priority: 'medium',
-                    deadline: '2024-02-08',
-                    createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString() // 1 day ago
-                }
-            ]
-        },
-        {
-            id: 'done',
-            title: 'Done',
-            tasks: [
-                {
-                    id: 5,
-                    title: 'Setup CI/CD pipeline',
-                    description: 'Configure GitHub Actions for deployment',
-                    assignees: ['Tech'],
-                    priority: 'low',
-                    deadline: '2024-02-05',
-                    createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString() // 1 week ago
-                }
-            ]
+    const user = getUserInfoLS() || {};
+    const { id} = useParams();
+    const navigate = useNavigate();
+    const [teamMembers, setTeamMembers] = useState([]);
+    const [tasks, setTasks] = useState([]);
+    const [projectData, setProjectData] = useState({});
+    const [loading, setLoading] = useState(true);
+
+    // Fetch team members and tasks
+    const fetchData = async () => {
+        try {
+            const [membersResponse, tasksResponse, projectResponse] = await Promise.all([
+                getClubMembers(user.club_id),
+                getProjectTasks(id),
+                getProjectAPI(id),
+            ]);
+            setTeamMembers(membersResponse.data || []);
+            setTasks(tasksResponse.data || []);
+            setProjectData(projectResponse.data || {});
+        } catch (e) {
+            console.error(`Error fetching data: ${e}`);
+        } finally {
+            setLoading(false);
         }
-    ]);
+    };
+
+    useEffect(() => {
+        const intervalId = setInterval(() => {
+            fetchData();
+        }, 5000);
+
+        // Cleanup function - runs when component unmounts
+        return () => {
+            clearInterval(intervalId);
+        };
+    }, []);
+
+    // Organize tasks into columns based on task_status
+    const columns = [
+        {
+            id: 'B',
+            title: 'Backlog',
+            tasks: tasks.filter(task => task.task_status === 'B')
+        },
+        {
+            id: 'W',
+            title: 'WIP',
+            tasks: tasks.filter(task => task.task_status === 'W')
+        },
+        {
+            id: 'R',
+            title: 'Ready For Acceptance',
+            tasks: tasks.filter(task => task.task_status === 'R')
+        },
+        {
+            id: 'D',
+            title: 'Done',
+            tasks: tasks.filter(task => task.task_status === 'D')
+        }
+    ];
 
     const [newTask, setNewTask] = useState({
-        title: '',
-        description: '',
-        assignees: [],
-        deadline: '',
-        priority: 'low',
+        task_name: '',
+        task_desc: '',
+        assigned_to: [],
+        task_deadline: '',
+        task_priority: 'M',
+        proj_id: id
     });
     const [activeColumn, setActiveColumn] = useState(null);
     const [draggedTask, setDraggedTask] = useState(null);
     const [editingTask, setEditingTask] = useState(null);
+    const [editFormData, setEditFormData] = useState({
+        task_name: '',
+        task_desc: '',
+        assigned_to: [],
+        task_deadline: '',
+        task_priority: 'M',
+        proj_id: id,
+    });
 
     // Time ago calculation function
     const getTimeAgo = (dateString) => {
@@ -168,115 +182,136 @@ const ViewProjectsPage = () => {
     };
 
     // Toggle assignee selection for new task
-    const toggleAssignee = (assignee) => {
+    const toggleAssignee = (acc_id) => {
         setNewTask(prev => ({
             ...prev,
-            assignees: prev.assignees.includes(assignee)
-                ? prev.assignees.filter(a => a !== assignee)
-                : [...prev.assignees, assignee]
+            assigned_to: prev.assigned_to.includes(acc_id)
+                ? prev.assigned_to.filter(id => id !== acc_id)
+                : [...prev.assigned_to, acc_id]
         }));
     };
 
     // Add new task to a column
-    const addTask = (columnId) => {
-        if (!newTask.title.trim()) return;
-        const task = {
-            id: Date.now(),
-            ...newTask,
-            createdAt: new Date().toISOString()
-        };
+    const addTask = async (columnId) => {
+        if (!newTask.task_name.trim()) return;
 
-        setColumns(prev => prev.map(column =>
-            column.id === columnId
-                ? { ...column, tasks: [...column.tasks, task] }
-                : column
-        ));
+        try {
+            const taskData = {
+                ...newTask,
+                task_status: columnId,
+            };
+            newTask.assigned_to.map( async (assignee_id) => {
+                const notificationData = {
+                    acc_id: assignee_id,
+                    notif_title: `You have been assigned a new task "${newTask.task_name}"`,
+                    notif_desc: `Task description:\n${newTask.task_desc}`,
+                    checked: 0,
+                }
+                console.log(notificationData);
+                await addNotificationAPI(notificationData);
 
-        // Reset form
-        setNewTask({
-            title: '',
-            description: '',
-            assignees: [],
-            deadline: '',
-            priority: 'medium'
-        });
-        setActiveColumn(null);
+            })
+            const response = await addTaskAPI(taskData);
+            await fetchData(); // Refresh data
+
+            // Reset form
+            setNewTask({
+                task_name: '',
+                task_desc: '',
+                assigned_to: [],
+                task_deadline: '',
+                task_priority: 'M',
+                proj_id: id,
+            });
+            setActiveColumn(null);
+        } catch (error) {
+            console.error('Error creating task:', error);
+        }
     };
 
     // Start editing a task
-    const startEditing = (task, columnId) => {
-        setEditingTask({ ...task, columnId });
+    const startEditing = (task) => {
+        setEditingTask(task);
         setEditFormData({
-            title: task.title,
-            description: task.description,
-            assignees: [...task.assignees],
-            deadline: task.deadline,
-            priority: task.priority
+            task_name: task.task_name,
+            task_desc: task.task_desc,
+            assigned_to: [...task.assigned_to],
+            task_deadline: task.task_deadline ? task.task_deadline.split('T')[0] : '',
+            task_priority: task.task_priority,
+            proj_id: task.proj_id,
         });
     };
 
     // Save edited task
-    const saveEdit = (updatedData) => {
-        setColumns(prev => prev.map(column => {
-            if (column.id === editingTask.columnId) {
-                return {
-                    ...column,
-                    tasks: column.tasks.map(task =>
-                        task.id === editingTask.id
-                            ? {
-                                ...task,
-                                title: updatedData.title,
-                                description: updatedData.description,
-                                assignees: updatedData.assignees,
-                                deadline: updatedData.deadline,
-                                priority: updatedData.priority
-                            }
-                            : task
-                    )
-                };
-            }
-            return column;
-        }));
+    const saveEdit = async (updatedData, task) => {
+        try {
+            const taskData = {
+                ...updatedData,
+                task_id: editingTask.task_id,
+                task_status: editingTask.task_status,
+            };
+            const newAssignees = updatedData.assigned_to.filter(x => !task.assigned_to.includes(x));
+            newAssignees.map( async (assignee_id) => {
+                const notificationData = {
+                    acc_id: assignee_id,
+                    notif_title: `You have been assigned a new task "${updatedData.task_name}"`,
+                    notif_desc: `Task description:\n${updatedData.task_desc}`,
+                    checked: 0,
+                }
+                await addNotificationAPI(notificationData);
+            })
 
-        setEditingTask(null);
-        setEditFormData({ title: '', description: '', assignees: [], priority: 'medium' });
+            const removedAssignees = task.assigned_to.filter(x => !updatedData.assigned_to.includes(x));
+            removedAssignees.map( async (assignee_id) => {
+                const notificationData = {
+                    acc_id: assignee_id,
+                    notif_title: `You have been removed from task "${updatedData.task_name}"`,
+                    notif_desc: `Task description:\n${updatedData.task_desc}\nOld Task name ${task.task_name}`,
+                    checked: 0,
+                }
+                await addNotificationAPI(notificationData);
+            })
+
+            await updateTaskAPI(taskData, taskData.task_id);
+            await fetchData(); // Refresh data
+            setEditingTask(null);
+        } catch (error) {
+            console.error('Error updating task:', error);
+        }
     };
 
     // Cancel editing
     const cancelEdit = () => {
         setEditingTask(null);
-        setEditFormData({ title: '', description: '', assignees: [], priority: 'medium' });
     };
 
     // Move task between columns
-    const moveTask = (taskId, fromColumnId, toColumnId) => {
+    const moveTask = async (taskId, fromColumnId, toColumnId) => {
         if (fromColumnId === toColumnId) return;
 
-        setColumns(prev => {
-            const fromColumn = prev.find(col => col.id === fromColumnId);
-            const task = fromColumn.tasks.find(t => t.id === taskId);
+        try {
+            const taskToUpdate = tasks.find(task => task.task_id === taskId);
+            if (!taskToUpdate) return;
 
-            if (!task) return prev;
-
-            return prev.map(column => {
-                if (column.id === fromColumnId) {
-                    return { ...column, tasks: column.tasks.filter(t => t.id !== taskId) };
-                }
-                if (column.id === toColumnId) {
-                    return { ...column, tasks: [...column.tasks, task] };
-                }
-                return column;
-            });
-        });
+            const updatedTask = {
+                task_status: toColumnId
+            };
+            console.log(updatedTask)
+            await updateTaskAPI(updatedTask, taskId);
+            await fetchData(); // Refresh data
+        } catch (error) {
+            console.error('Error moving task:', error);
+        }
     };
 
     // Delete task
-    const deleteTask = (columnId, taskId) => {
-        setColumns(prev => prev.map(column =>
-            column.id === columnId
-                ? { ...column, tasks: column.tasks.filter(task => task.id !== taskId) }
-                : column
-        ));
+    const deleteTaskHandler = async (taskId) => {
+        try {
+            await deleteTaskAPI(taskId);
+            await fetchData(); // Refresh data
+        } catch (error) {
+            console.error('Error deleting task:', error);
+        }
     };
 
     // Drag and drop handlers
@@ -293,64 +328,79 @@ const ViewProjectsPage = () => {
     const handleDrop = (e, toColumnId) => {
         e.preventDefault();
         if (draggedTask) {
-            moveTask(draggedTask.task.id, draggedTask.columnId, toColumnId);
+            moveTask(draggedTask.task.task_id, draggedTask.columnId, toColumnId);
             setDraggedTask(null);
         }
     };
 
-    // Priority badge colors
+    // Priority badge colors and mapping
     const getPriorityColor = (priority) => {
         switch (priority) {
-            case 'high': return 'bg-red-100 text-red-800 border-red-200';
-            case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-            case 'low': return 'bg-green-100 text-green-800 border-green-200';
+            case 'H': return 'bg-red-100 text-red-800 border-red-200';
+            case 'M': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+            case 'L': return 'bg-green-100 text-green-800 border-green-200';
             default: return 'bg-gray-100 text-gray-800 border-gray-200';
+        }
+    };
+
+    const getPriorityText = (priority) => {
+        switch (priority) {
+            case 'H': return 'high';
+            case 'M': return 'medium';
+            case 'L': return 'low';
+            default: return 'medium';
         }
     };
 
     // Column background colors
     const getColumnColor = (columnId) => {
         switch (columnId) {
-            case 'backlog': return 'bg-blue-100';
-            case 'wip': return 'bg-green-100';
-            case 'ready-for-acceptance': return 'bg-yellow-50';
-            case 'done': return 'bg-purple-100';
+            case 'B': return 'bg-blue-100';
+            case 'W': return 'bg-green-100';
+            case 'R': return 'bg-yellow-50';
+            case 'D': return 'bg-purple-100';
             default: return 'bg-gray-100';
         }
     };
 
+    // Get member name by ID
+    const getMemberById = (acc_id) => {
+        return teamMembers.find(member => member.acc_id === acc_id);
+    };
+
+    // Get member display name
+    const getMemberDisplayName = (acc_id) => {
+        const member = getMemberById(acc_id);
+        return member ? `${member.acc_fname} ${member.acc_lname}` : 'Unknown';
+    };
+
     // Assignee avatar colors
-    const getAssigneeColor = (assignee) => {
+    const getAssigneeColor = (acc_id) => {
         const colors = [
             'bg-blue-500', 'bg-green-500', 'bg-purple-500',
             'bg-pink-500', 'bg-indigo-500', 'bg-orange-500', 'bg-teal-500'
         ];
-        const index = teamMembers.indexOf(assignee) % colors.length;
+        const index = acc_id % colors.length;
         return colors[index];
     };
 
     const EditTaskForm = ({ task, onSave, onCancel }) => {
-        const [formData, setFormData] = useState({
-            title: task.title,
-            description: task.description,
-            assignees: [...task.assignees],
-            deadline: task.deadline,
-            priority: task.priority
-        });
+        const [formData, setFormData] = useState(editFormData);
 
         const handleSave = () => {
-            if (!formData.title.trim()) return;
-            onSave(formData);
+            if (!formData.task_name.trim()) return;
+            onSave(formData, task);
         };
 
-        const toggleAssignee = (assignee) => {
+        const toggleAssignee = (acc_id) => {
             setFormData(prev => ({
                 ...prev,
-                assignees: prev.assignees.includes(assignee)
-                    ? prev.assignees.filter(a => a !== assignee)
-                    : [...prev.assignees, assignee]
+                assigned_to: prev.assigned_to.includes(acc_id)
+                    ? prev.assigned_to.filter(id => id !== acc_id)
+                    : [...prev.assigned_to, acc_id]
             }));
         };
+
         return (
             <div className="bg-white rounded-lg p-4 shadow-lg border border-blue-300 mb-3">
                 <div className="space-y-3">
@@ -371,8 +421,8 @@ const ViewProjectsPage = () => {
                         </label>
                         <input
                             type="text"
-                            value={formData.title}
-                            onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                            value={formData.task_name}
+                            onChange={(e) => setFormData(prev => ({ ...prev, task_name: e.target.value }))}
                             className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
                     </div>
@@ -383,8 +433,8 @@ const ViewProjectsPage = () => {
                             Description
                         </label>
                         <textarea
-                            value={formData.description}
-                            onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                            value={formData.task_desc}
+                            onChange={(e) => setFormData(prev => ({ ...prev, task_desc: e.target.value }))}
                             rows="3"
                             className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                         />
@@ -396,22 +446,23 @@ const ViewProjectsPage = () => {
                             Priority
                         </label>
                         <div className="flex space-x-2">
-                            {['low', 'medium', 'high'].map(priority => (
+                            {['L', 'M', 'H'].map(priority => (
                                 <button
                                     key={priority}
                                     type="button"
-                                    onClick={() => setFormData(prev => ({ ...prev, priority }))}
-                                    className={`flex-1 py-2 px-3 rounded border text-sm font-medium capitalize ${
-                                        formData.priority === priority
+                                    onClick={() => setFormData(prev => ({ ...prev, task_priority: priority }))}
+                                    className={`flex-1 py-2 px-3 rounded border text-sm font-medium ${
+                                        formData.task_priority === priority
                                             ? getPriorityColor(priority) + ' border-current'
                                             : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
                                     }`}
                                 >
-                                    {priority}
+                                    {getPriorityText(priority)}
                                 </button>
                             ))}
                         </div>
                     </div>
+
                     {/* Deadline Selection */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -421,8 +472,8 @@ const ViewProjectsPage = () => {
                             <FiCalendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
                             <input
                                 type="date"
-                                value={formData.deadline}
-                                onChange={(e) => setFormData(prev => ({ ...prev, deadline: e.target.value }))}
+                                value={formData.task_deadline}
+                                onChange={(e) => setFormData(prev => ({ ...prev, task_deadline: e.target.value }))}
                                 className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 min={new Date().toISOString().split('T')[0]}
                             />
@@ -432,23 +483,23 @@ const ViewProjectsPage = () => {
                     {/* Assignee Selection */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Assignees ({formData.assignees.length} selected)
+                            Assignees ({formData.assigned_to.length} selected)
                         </label>
                         <div className="max-h-32 overflow-y-auto border border-gray-300 rounded p-2">
                             <div className="grid grid-cols-2 gap-2">
                                 {teamMembers.map(member => (
                                     <button
-                                        key={member}
+                                        key={member.acc_id}
                                         type="button"
-                                        onClick={() => toggleAssignee(member)}
+                                        onClick={() => toggleAssignee(member.acc_id)}
                                         className={`flex items-center space-x-2 p-2 rounded text-sm ${
-                                            formData.assignees.includes(member)
+                                            formData.assigned_to.includes(member.acc_id)
                                                 ? 'bg-blue-100 text-blue-700 border border-blue-300'
                                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                         }`}
                                     >
-                                        <div className={`w-4 h-4 rounded-full ${getAssigneeColor(member)}`}></div>
-                                        <span>{member}</span>
+                                        <div className={`w-4 h-4 rounded-full ${getAssigneeColor(member.acc_id)}`}></div>
+                                        <span>{`${member.acc_fname} ${member.acc_lname}`}</span>
                                     </button>
                                 ))}
                             </div>
@@ -459,7 +510,7 @@ const ViewProjectsPage = () => {
                     <div className="flex space-x-2 pt-2">
                         <button
                             onClick={handleSave}
-                            disabled={!formData.title.trim()}
+                            disabled={!formData.task_name.trim()}
                             className="flex-1 bg-blue-600 text-white py-2 px-3 rounded text-sm font-medium hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
                         >
                             <FiSave size={14} />
@@ -475,14 +526,32 @@ const ViewProjectsPage = () => {
                 </div>
             </div>
         );
+    };
+
+    if (loading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-lg">Loading...</div>
+            </div>
+        );
     }
 
     return (
         <div className="min-h-screen p-6">
             <div className="max-w-7xl mx-auto">
+                <div className="hover:underline decoration-monash_blue">
+                    <button
+                        onClick={() => navigate('/events')}
+                        className="flex items-center text-gray-600 hover:text-monash_blue hover:underline transition-colors text-lg"
+                    >
+                        <FiArrowLeft size={20} />
+                        <p>Back</p>
+                    </button>
+                </div>
                 {/* Header */}
                 <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900 mb-2">{"{Project Title}"}</h1>
+                    <h1 className="text-3xl font-bold text-gray-900 mb-2">Project Board: {projectData.proj_name}</h1>
+                    <h2 className="text-xl text-gray-750 mb-2">{projectData.proj_desc}</h2>
                     <p className="text-gray-600">Drag and drop tasks between columns</p>
                 </div>
 
@@ -492,7 +561,7 @@ const ViewProjectsPage = () => {
                         <div
                             key={column.id}
                             className={`rounded-lg p-4 min-h-[600px] ${getColumnColor(column.id)}`}
-                            onDragOver={(e) => handleDragOver(e, column.id)}
+                            onDragOver={handleDragOver}
                             onDrop={(e) => handleDrop(e, column.id)}
                         >
                             {/* Column Header */}
@@ -500,8 +569,8 @@ const ViewProjectsPage = () => {
                                 <div className="flex items-center space-x-2">
                                     <h2 className="font-semibold text-gray-800 text-lg">{column.title}</h2>
                                     <span className="bg-white px-2 py-1 rounded-full text-sm font-medium text-gray-700">
-                    {column.tasks.length}
-                  </span>
+                                        {column.tasks.length}
+                                    </span>
                                 </div>
                                 <button
                                     onClick={() => setActiveColumn(activeColumn === column.id ? null : column.id)}
@@ -522,8 +591,8 @@ const ViewProjectsPage = () => {
                                             </label>
                                             <input
                                                 type="text"
-                                                value={newTask.title}
-                                                onChange={(e) => setNewTask(prev => ({ ...prev, title: e.target.value }))}
+                                                value={newTask.task_name}
+                                                onChange={(e) => setNewTask(prev => ({ ...prev, task_name: e.target.value }))}
                                                 placeholder="Enter task title..."
                                                 className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                                             />
@@ -535,8 +604,8 @@ const ViewProjectsPage = () => {
                                                 Description
                                             </label>
                                             <textarea
-                                                value={newTask.description}
-                                                onChange={(e) => setNewTask(prev => ({ ...prev, description: e.target.value }))}
+                                                value={newTask.task_desc}
+                                                onChange={(e) => setNewTask(prev => ({ ...prev, task_desc: e.target.value }))}
                                                 placeholder="Enter task description..."
                                                 rows="3"
                                                 className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
@@ -549,18 +618,18 @@ const ViewProjectsPage = () => {
                                                 Priority
                                             </label>
                                             <div className="flex space-x-2">
-                                                {['low', 'medium', 'high'].map(priority => (
+                                                {['L', 'M', 'H'].map(priority => (
                                                     <button
                                                         key={priority}
                                                         type="button"
-                                                        onClick={() => setNewTask(prev => ({ ...prev, priority }))}
-                                                        className={`flex-1 py-2 px-3 rounded border text-sm font-medium capitalize ${
-                                                            newTask.priority === priority
+                                                        onClick={() => setNewTask(prev => ({ ...prev, task_priority: priority }))}
+                                                        className={`flex-1 py-2 px-3 rounded border text-sm font-medium ${
+                                                            newTask.task_priority === priority
                                                                 ? getPriorityColor(priority) + ' border-current'
                                                                 : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
                                                         }`}
                                                     >
-                                                        {priority}
+                                                        {getPriorityText(priority)}
                                                     </button>
                                                 ))}
                                             </div>
@@ -575,8 +644,8 @@ const ViewProjectsPage = () => {
                                                 <FiCalendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
                                                 <input
                                                     type="date"
-                                                    value={newTask.deadline}
-                                                    onChange={(e) => setNewTask(prev => ({ ...prev, deadline: e.target.value }))}
+                                                    value={newTask.task_deadline}
+                                                    onChange={(e) => setNewTask(prev => ({ ...prev, task_deadline: e.target.value }))}
                                                     className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                     min={new Date().toISOString().split('T')[0]}
                                                 />
@@ -586,23 +655,23 @@ const ViewProjectsPage = () => {
                                         {/* Assignee Selection */}
                                         <div>
                                             <label className="block text-sm font-medium text-gray-700 mb-2">
-                                                Assignees ({newTask.assignees.length} selected)
+                                                Assignees ({newTask.assigned_to.length} selected)
                                             </label>
                                             <div className="max-h-32 overflow-y-auto border border-gray-300 rounded p-2">
                                                 <div className="grid grid-cols-2 gap-2">
                                                     {teamMembers.map(member => (
                                                         <button
-                                                            key={member}
+                                                            key={member.acc_id}
                                                             type="button"
-                                                            onClick={() => toggleAssignee(member)}
+                                                            onClick={() => toggleAssignee(member.acc_id)}
                                                             className={`flex items-center space-x-2 p-2 rounded text-sm ${
-                                                                newTask.assignees.includes(member)
+                                                                newTask.assigned_to.includes(member.acc_id)
                                                                     ? 'bg-blue-100 text-blue-700 border border-blue-300'
                                                                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                                             }`}
                                                         >
-                                                            <div className={`w-4 h-4 rounded-full ${getAssigneeColor(member)}`}></div>
-                                                            <span>{member}</span>
+                                                            <div className={`w-4 h-4 rounded-full ${getAssigneeColor(member.acc_id)}`}></div>
+                                                            <span>{`${member.acc_fname} ${member.acc_lname}`}</span>
                                                         </button>
                                                     ))}
                                                 </div>
@@ -613,7 +682,7 @@ const ViewProjectsPage = () => {
                                         <div className="flex space-x-2 pt-2">
                                             <button
                                                 onClick={() => addTask(column.id)}
-                                                disabled={!newTask.title.trim()}
+                                                disabled={!newTask.task_name.trim()}
                                                 className="flex-1 bg-blue-600 text-white py-2 px-3 rounded text-sm font-medium hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
                                             >
                                                 Add Task
@@ -621,7 +690,13 @@ const ViewProjectsPage = () => {
                                             <button
                                                 onClick={() => {
                                                     setActiveColumn(null);
-                                                    setNewTask({ title: '', description: '', assignees: [], priority: 'medium' });
+                                                    setNewTask({
+                                                        task_name: '',
+                                                        task_desc: '',
+                                                        assigned_to: [],
+                                                        task_priority: 'M',
+                                                        proj_id: ''
+                                                    });
                                                 }}
                                                 className="p-2 text-gray-500 hover:text-gray-700"
                                             >
@@ -635,11 +710,11 @@ const ViewProjectsPage = () => {
                             {/* Tasks */}
                             <div className="space-y-3">
                                 {column.tasks.map(task => {
-                                    const deadlineDisplay = getDeadlineDisplay(task.deadline);
+                                    const deadlineDisplay = getDeadlineDisplay(task.task_deadline);
                                     return (
-                                        <div key={task.id}>
+                                        <div key={task.task_id}>
                                             {/* Edit Form */}
-                                            {editingTask && editingTask.id === task.id && editingTask.columnId === column.id ? (
+                                            {editingTask && editingTask.task_id === task.task_id ? (
                                                 <EditTaskForm
                                                     task={task}
                                                     onSave={saveEdit}
@@ -651,23 +726,24 @@ const ViewProjectsPage = () => {
                                                     onDragStart={(e) => handleDragStart(e, task, column.id)}
                                                     className="bg-white rounded-lg p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-move"
                                                 >
-                                                    {/* Task Header */}
                                                     <div className="flex justify-between items-start mb-2">
-                                                        <h3 className="font-medium text-gray-900">{task.title}</h3>
+                                                        <div>
+                                                            <h3 className="font-medium text-gray-900">{task.task_name}</h3>
+                                                        </div>
                                                         <div className="relative group">
                                                             <button className="text-gray-400 hover:text-gray-600 p-1">
                                                                 <FiMoreHorizontal size={16} />
                                                             </button>
                                                             <div className="absolute right-0 top-6 bg-white rounded-lg shadow-lg border border-gray-200 p-2 min-w-[120px] hidden group-hover:block z-10">
                                                                 <button
-                                                                    onClick={() => startEditing(task, column.id)}
+                                                                    onClick={() => startEditing(task)}
                                                                     className="flex items-center space-x-2 w-full p-2 text-sm text-gray-700 hover:bg-gray-50 rounded"
                                                                 >
                                                                     <FiEdit2 size={14} />
                                                                     <span>Edit</span>
                                                                 </button>
                                                                 <button
-                                                                    onClick={() => deleteTask(column.id, task.id)}
+                                                                    onClick={() => deleteTaskHandler(task.task_id)}
                                                                     className="flex items-center space-x-2 w-full p-2 text-sm text-red-600 hover:bg-red-50 rounded"
                                                                 >
                                                                     <FiTrash2 size={14} />
@@ -678,35 +754,35 @@ const ViewProjectsPage = () => {
                                                     </div>
 
                                                     {/* Task Description */}
-                                                    {task.description && (
-                                                        <p className="text-sm text-gray-600 mb-3">{task.description}</p>
+                                                    {task.task_desc && (
+                                                        <p className="text-sm text-gray-600 mb-3">{task.task_desc}</p>
                                                     )}
 
                                                     {/* Task Meta */}
                                                     <div className="flex justify-between items-center mb-2">
                                                         <div className="flex items-center space-x-2">
-                                                            <span className={`text-xs px-2 py-1 rounded-full border ${getPriorityColor(task.priority)}`}>
-                                                                {task.priority}
+                                                            <span className={`text-xs px-2 py-1 rounded-full border ${getPriorityColor(task.task_priority)}`}>
+                                                                {getPriorityText(task.task_priority)}
                                                             </span>
                                                             {deadlineDisplay && (
                                                                 <span className={`text-xs px-2 py-1 rounded-full border ${deadlineDisplay.className}`}>
-                                                                  {deadlineDisplay.text}
+                                                                    {deadlineDisplay.text}
                                                                 </span>
                                                             )}
                                                         </div>
                                                         <div className="flex -space-x-2">
-                                                            {task.assignees.slice(0, 3).map((assignee, index) => (
+                                                            {task.assigned_to.slice(0, 3).map((acc_id, index) => (
                                                                 <div
-                                                                    key={assignee}
-                                                                    className={`w-6 h-6 rounded-full text-white text-xs flex items-center justify-center border-2 border-white ${getAssigneeColor(assignee)}`}
-                                                                    title={assignee}
+                                                                    key={acc_id}
+                                                                    className={`w-6 h-6 rounded-full text-white text-xs flex items-center justify-center border-2 border-white ${getAssigneeColor(acc_id)}`}
+                                                                    title={getMemberDisplayName(acc_id)}
                                                                 >
-                                                                    {assignee.charAt(0)}
+                                                                    {getMemberDisplayName(acc_id).charAt(0)}
                                                                 </div>
                                                             ))}
-                                                            {task.assignees.length > 3 && (
+                                                            {task.assigned_to.length > 3 && (
                                                                 <div className="w-6 h-6 rounded-full bg-gray-400 text-white text-xs flex items-center justify-center border-2 border-white">
-                                                                    +{task.assignees.length - 3}
+                                                                    +{task.assigned_to.length - 3}
                                                                 </div>
                                                             )}
                                                         </div>
@@ -715,13 +791,13 @@ const ViewProjectsPage = () => {
                                                     {/* Created Date */}
                                                     <div className="flex items-center text-xs text-gray-500">
                                                         <FiClock size={12} className="mr-1" />
-                                                        <span>{getTimeAgo(task.createdAt)}</span>
+                                                        <span>{getTimeAgo(task.task_created)}</span>
                                                     </div>
                                                 </div>
                                             )}
                                         </div>
-                                    )}
-                                )}
+                                    );
+                                })}
 
                                 {/* Empty State */}
                                 {column.tasks.length === 0 && (
@@ -742,5 +818,7 @@ const ViewProjectsPage = () => {
             </div>
         </div>
     );
-}
+};
+
+
 export default ViewProjectsPage
