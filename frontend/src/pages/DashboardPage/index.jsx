@@ -32,14 +32,7 @@ const DashboardPage = () => {
         };
 
     useEffect(() => {
-        const intervalId = setInterval(() => {
-            fetchData();
-        }, 5000);
-
-        // Cleanup function - runs when component unmounts
-        return () => {
-            clearInterval(intervalId);
-        };
+        fetchData();
     }, []);
 
     // Organize tasks into columns based on task_status

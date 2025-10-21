@@ -694,8 +694,8 @@ const ViewProjectsPage = () => {
                                                         task_name: '',
                                                         task_desc: '',
                                                         assigned_to: [],
-                                                        task_priority: 'M',
-                                                        proj_id: ''
+                                                        task_priority: '',
+                                                        proj_id: id
                                                     });
                                                 }}
                                                 className="p-2 text-gray-500 hover:text-gray-700"

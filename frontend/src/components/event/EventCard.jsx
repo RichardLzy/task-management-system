@@ -75,9 +75,17 @@ const EventCard = ({ event, type, refreshEvent, user }) => {
                 )}
             </div>
 
-
             <h3 className="font-semibold text-gray-900 mb-1">{event.event_name}</h3>
-            <p className="text-sm text-gray-600 mb-3">By {clubName}</p>
+            <p className="text-sm text-gray-600 mb-1">By {clubName}</p>
+            <div className="mb-3">
+                <span className="bg-grey text-black py-1 rounded-full text-sm font-semibold mr-2">
+                    Category: {event.category}
+                </span>
+                <span className="bg-white text-black px-3 py-1 rounded-full text-sm font-semibold">
+                📍 {event.location}
+                </span>
+            </div>
+
 
             <div className="flex justify-between items-center">
                 {isMyEvent ? (
