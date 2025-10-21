@@ -48,8 +48,18 @@ const ConfirmModal = ({ open, onCancel, onConfirm, changes }) => {
 
 const formatToMMDDYYYY = (dateStr) => {
   if (!dateStr) return '';
-  const [year, month, day] = dateStr.split('-');
-  return `${month}-${day}-${year}`;
+  
+  const date = new Date(dateStr);
+  
+  if (isNaN(date.getTime())) {
+    return '';
+  }
+  
+  return date.toLocaleDateString('en-US', {
+    month: '2-digit',
+    day: '2-digit',
+    year: 'numeric'
+  });
 };
 
 // fields shown in confirm modal
@@ -321,9 +331,11 @@ const EditProjectPage = () => {
                   className={`w-full pl-12 pr-4 py-4 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                     errors.proj_deadline ? 'border-red-300' : 'border-gray-300'
                   }`}
-                  placeholder={original.proj_deadline}
                 />
               </div>
+              <p className="text-sm text-gray-500 mt-1">
+                  {formatToMMDDYYYY(original.proj_deadline)}
+                </p>
             </div>
           </section>
 
