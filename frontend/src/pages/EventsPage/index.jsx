@@ -33,14 +33,7 @@ const EventsPage = () => {
     }
 
     useEffect( () => {
-        const intervalId = setInterval(() => {
-            fetchEvents();
-        }, 5000);
-
-        // Cleanup function - runs when component unmounts
-        return () => {
-            clearInterval(intervalId);
-        };
+        fetchEvents();
     }, [])
 
     useEffect(() => {
@@ -106,7 +99,7 @@ const EventsPage = () => {
                                       </div>
                                   ))
                               ) : (
-                                  <div key="no-events">You have no events</div>
+                                  <div key="no-events">No Results</div>
                               )}
                           </div>
                       </div>
@@ -126,20 +119,23 @@ const EventsPage = () => {
                                       </div>
                                   ))
                               ) : (
-                                  <div key="no-events">There is no events available at the moment</div>
+                                  <div key="no-events">No Results</div>
                               )}
                           </div>
                       </div>
                   </div>
               </section>
               {/* Floating Action Button */}
-              <button
-                  onClick={() => {handleAddEvent()}}
-                  className="fixed bottom-4 right-10 w-32 h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-md shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center z-50"
-              >
-                  <FiPlus size={24} />
-                  <p>Add Event</p>
-              </button>
+              {userInfo.role_id === 1 && (
+                  <button
+                      onClick={() => {handleAddEvent()}}
+                      className="fixed bottom-4 right-10 w-32 h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-md shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center z-50"
+                  >
+                      <FiPlus size={24} />
+                      <p>Add Event</p>
+                  </button>
+              )}
+
           </div>
       </div>
   )

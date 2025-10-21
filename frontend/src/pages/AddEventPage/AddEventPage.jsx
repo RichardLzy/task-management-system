@@ -6,21 +6,21 @@ import {message} from "antd";
 import {addEventAPI} from "@/apis/event.jsx";
 import {getUserInfoLS} from "@/utils/index.jsx";
 const API_BASE_URL = 'https://task-backend-925111840449.australia-southeast2.run.app/api';
-const userInfo = getUserInfoLS() || {};
 
 const AddEventPage = () => {
     const navigate = useNavigate();
+    const userInfo = getUserInfoLS() || {};
 
     const [eventData, setEventData] = useState({
         event_name: '',
-        event_desc: '',
-        category: '',
+        event_desc: 'This is a placeholder event description',
+        category: 'Networking',
         event_files: [],
-        event_start_time: null,
-        event_start: null,
-        event_end_time: null,
+        event_start_time: '01:00:00',
+        event_start: '2025-12-10',
+        event_end_time: '00:00:00',
         event_end: null,
-        location: '',
+        location: 'Docklands',
         club_id: userInfo.club_id,
         host_id: userInfo.acc_id,
         participants: []
@@ -136,8 +136,8 @@ const AddEventPage = () => {
         // Handle event creation logic here
         try {
             await validationSchema.validate(eventData, { abortEarly: false });
+            console.log(eventData);
             const res = await addEventAPI(eventData);
-            message.success('Event created:', eventData);
             // console.log('Event created:', eventData)
             navigate('/events'); // Redirect back to events page
         } catch (error) {
