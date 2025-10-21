@@ -9,6 +9,8 @@ export default function MyTasksPage() {
   const accId = userInfo?.acc_id;
 
   const [tasks, setTasks] = useState([]);
+  const [sortedTasks, setSortedTasks] = useState([]);
+  const [sortOption, setSortOption] = useState("default");
   const [selectedTask, setSelectedTask] = useState(null);
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState("");
@@ -27,6 +29,7 @@ export default function MyTasksPage() {
             task.assigned_to.includes(accId)
         );
         setTasks(assigned);
+        setSortedTasks(assigned);
       } catch (err) {
         console.error("Error fetching tasks:", err);
       } finally {
@@ -35,6 +38,34 @@ export default function MyTasksPage() {
     };
     fetchTasks();
   }, [accId]);
+
+  /* --------------------------- Sorting Logic --------------------------- */
+  const sortTasks = (option) => {
+    setSortOption(option);
+
+    if (option === "default") {
+      setSortedTasks(tasks);
+      return;
+    }
+
+    if (option === "priority") {
+      const priorityOrder = { H: 1, M: 2, L: 3 };
+      const sorted = [...tasks].sort((a, b) => {
+        return (priorityOrder[a.task_priority] || 4) - (priorityOrder[b.task_priority] || 4);
+      });
+      setSortedTasks(sorted);
+      return;
+    }
+
+    if (option === "deadline") {
+      const sorted = [...tasks].sort((a, b) => {
+        const dateA = new Date(a.task_deadline);
+        const dateB = new Date(b.task_deadline);
+        return dateA - dateB;
+      });
+      setSortedTasks(sorted);
+    }
+  };
 
   /* --------------------------- Fetch Comments --------------------------- */
   const fetchComments = async (taskId) => {
@@ -161,16 +192,28 @@ export default function MyTasksPage() {
     <div className="flex h-[calc(100vh-80px)] bg-slate-50">
       {/* LEFT COLUMN - Task List */}
       <div className="w-1/3 border-r border-slate-200 bg-white overflow-y-auto">
-        <div className="p-4 border-b border-slate-200 bg-slate-100 font-semibold text-slate-700">
-          Assigned Tasks
+        <div className="flex items-center justify-between p-4 border-b border-slate-200 bg-slate-100">
+          <div className="font-semibold text-slate-700">Assigned Tasks</div>
+
+          {/* Sort Dropdown */}
+          <select
+            value={sortOption}
+            onChange={(e) => sortTasks(e.target.value)}
+            className="border text-sm rounded-md px-2 py-1 text-slate-700"
+          >
+            <option value="default">Default</option>
+            <option value="priority">Priority</option>
+            <option value="deadline">Deadline</option>
+          </select>
         </div>
-        {tasks.length === 0 ? (
+
+        {sortedTasks.length === 0 ? (
           <div className="p-4 text-slate-500 text-sm">
             No tasks assigned to you.
           </div>
         ) : (
           <ul>
-            {tasks.map((task) => (
+            {sortedTasks.map((task) => (
               <li
                 key={task.task_id}
                 onClick={() => selectTask(task)}
