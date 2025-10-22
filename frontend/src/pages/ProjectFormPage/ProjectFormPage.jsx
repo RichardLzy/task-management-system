@@ -30,7 +30,7 @@ const ProjectFormPage = () => {
     proj_name: string().required("Project name is required"),
     proj_desc: string().required("Project description is required"),
     proj_deadline: date().required("Project due date is required").test(
-      "future-date", "Project due date is invalid", (v) => !!v && v > today
+      "future-date", "Project due date is invalid", (v) => !!v && v >= today
     ),
   });
 
